@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
+<html lang="id" class="h-full bg-[#fff7e8]">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,20 +22,28 @@
                     },
                     colors: {
                         brand: {
-                            50: '#fdf8f6',
-                            100: '#f2e8e5',
-                            200: '#eaddd7',
-                            300: '#e0cec7',
-                            400: '#d2bab0',
-                            500: '#9e472a', // Terracotta warm Jimerto tone
-                            600: '#89361c',
-                            700: '#732c16',
-                            800: '#5e2513',
-                            900: '#4e2012',
+                            50: '#fff8e8',
+                            100: '#F7DD7D',
+                            200: '#f3cf69',
+                            300: '#ffc16d',
+                            400: '#FF9D50',
+                            500: '#FF9A00',
+                            600: '#c96b00',
+                            700: '#8a4a00',
+                            800: '#663900',
+                            900: '#4D2A00',
                         },
                         amber: {
-                            500: '#f59e0b',
-                            600: '#d97706',
+                            50: '#fff8e8',
+                            100: '#F7DD7D',
+                            200: '#f3cf69',
+                            300: '#ffc16d',
+                            400: '#FF9D50',
+                            500: '#FF9A00',
+                            600: '#c96b00',
+                            700: '#8a4a00',
+                            800: '#663900',
+                            900: '#4D2A00',
                         }
                     }
                 }
@@ -52,9 +60,10 @@
     <style>
         [x-cloak] { display: none !important; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-track { background: #fff8e8; }
+        ::-webkit-scrollbar-thumb { background: #F7DD7D; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF9D50; }
+        body { background-color: #fff7e8; }
     </style>
     @stack('styles')
 </head>
@@ -62,21 +71,21 @@
 
     <div class="min-h-full flex flex-col">
         <!-- Top Navigation Bar -->
-        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <header class="bg-brand-900 border-b border-brand-800 sticky top-0 z-30 shadow-md text-white">
             <div class="px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-16">
                     <!-- Mobile hamburger & Brand -->
                     <div class="flex items-center gap-3">
-                        <button @click="sidebarOpen = !sidebarOpen" class="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                        <button @click="sidebarOpen = !sidebarOpen" class="md:hidden p-2 rounded-lg text-brand-100 hover:text-white hover:bg-white/10">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
                         <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-brand-600 flex items-center justify-center text-white font-bold text-xl shadow-md">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-100 to-amber-500 flex items-center justify-center text-brand-900 font-bold text-xl shadow-md">
                                 CJ
                             </div>
                             <div>
-                                <span class="font-extrabold text-slate-900 tracking-tight text-lg block leading-tight">Camilan Jimerto</span>
-                                <span class="text-xs font-semibold text-brand-600 tracking-wider uppercase block">SPK AHP + SAW Penentuan Prioritas Produksi</span>
+                                <span class="font-extrabold text-white tracking-tight text-lg block leading-tight">Camilan Jimerto</span>
+                                <span class="text-xs font-semibold text-brand-100 tracking-wider uppercase block">SPK AHP + SAW Penentuan Prioritas Produksi</span>
                             </div>
                         </a>
                     </div>
@@ -84,30 +93,30 @@
                     <!-- Right Controls: Role Badge, Quick Switcher, User Menu -->
                     <div class="flex items-center gap-3">
                         <!-- Quick Role Switcher for Demo / Testing Convenience -->
-                        <div class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl text-xs font-medium">
-                            <span class="px-2 text-slate-500">Mode:</span>
-                            <a href="{{ route('quick-login', 'admin') }}" class="px-2.5 py-1 rounded-lg transition {{ Auth::user()->role === 'admin' ? 'bg-white text-brand-600 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                        <div class="hidden sm:flex items-center bg-white/10 p-1 rounded-xl text-xs font-medium">
+                            <span class="px-2 text-brand-100">Mode:</span>
+                            <a href="{{ route('quick-login', 'admin') }}" class="px-2.5 py-1 rounded-lg transition {{ Auth::user()->role === 'admin' ? 'bg-brand-100 text-brand-900 font-bold shadow-xs' : 'text-white/80 hover:text-white' }}">
                                 Admin
                             </a>
-                            <a href="{{ route('quick-login', 'pemilik_umkm') }}" class="px-2.5 py-1 rounded-lg transition {{ Auth::user()->role === 'pemilik_umkm' ? 'bg-white text-amber-600 font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                            <a href="{{ route('quick-login', 'pemilik_umkm') }}" class="px-2.5 py-1 rounded-lg transition {{ Auth::user()->role === 'pemilik_umkm' ? 'bg-brand-100 text-brand-900 font-bold shadow-xs' : 'text-white/80 hover:text-white' }}">
                                 Pemilik UMKM
                             </a>
                         </div>
 
                         <!-- User Profile Pill -->
-                        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
-                            <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-700 font-bold text-sm">
+                        <div class="flex items-center gap-2 pl-2 border-l border-white/20">
+                            <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-900 font-bold text-sm">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                             </div>
                             <div class="hidden md:block text-left">
-                                <div class="text-xs font-semibold text-slate-900 leading-none">{{ Auth::user()->name }}</div>
-                                <div class="text-[10px] uppercase font-bold tracking-wider text-slate-500 mt-0.5">
+                                <div class="text-xs font-semibold text-white leading-none">{{ Auth::user()->name }}</div>
+                                <div class="text-[10px] uppercase font-bold tracking-wider text-brand-100 mt-0.5">
                                     {{ Auth::user()->role === 'admin' ? 'Administrator' : 'Pemilik UMKM' }}
                                 </div>
                             </div>
                             <form action="{{ route('logout') }}" method="POST" class="inline">
                                 @csrf
-                                <button type="submit" title="Keluar" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition ml-1">
+                                <button type="submit" title="Keluar" class="p-1.5 text-brand-100 hover:text-white rounded-lg hover:bg-white/10 transition ml-1">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                                 </button>
                             </form>

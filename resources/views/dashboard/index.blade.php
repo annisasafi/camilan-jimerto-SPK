@@ -3,10 +3,10 @@
 @section('title', 'Dashboard SPK Prioritas Produksi')
 
 @section('content')
-<div class="space-y-6" x-data="dashboardHandler()">
+<div class="space-y-5" x-data="dashboardHandler()">
 
     <!-- Header & Period Filter -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <div>
             <div class="flex items-center gap-2">
                 <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Dashboard SPK Prioritas Produksi</h1>
@@ -49,9 +49,9 @@
     </div>
 
     <!-- 4 KPI Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <!-- Card 1: Top Product -->
-        <div class="bg-gradient-to-br from-emerald-500 to-teal-700 text-white p-5 rounded-2xl shadow-md relative overflow-hidden">
+        <div class="bg-gradient-to-br from-emerald-500 to-teal-700 text-white p-5 rounded-xl shadow-md relative overflow-hidden">
             <div class="relative z-10">
                 <div class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Produk Prioritas #1</div>
                 <div class="text-xl font-extrabold mt-1 truncate">{{ $topProduct?->product->name ?? 'Belum ada data' }}</div>
@@ -64,7 +64,7 @@
         </div>
 
         <!-- Card 2: Total Demand Active Period -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Volume Permintaan</div>
                 <div class="text-2xl font-black text-slate-900 mt-1">
@@ -78,7 +78,7 @@
         </div>
 
         <!-- Card 3: AHP Consistency Status -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Status Konsistensi AHP</div>
                 <div class="flex items-center gap-2 mt-1">
@@ -102,7 +102,7 @@
         </div>
 
         <!-- Card 4: Most Influential Criterion -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kriteria Terbobot Tertinggi</div>
                 <div class="text-lg font-black text-slate-900 mt-1 truncate">
@@ -154,9 +154,9 @@
     </div>
 
     <!-- Main Analytics Section: Chart & AHP Weights side by side -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Horizontal Bar Chart: 30 Products -->
-        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col">
+        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
             <div class="flex items-center justify-between mb-2">
                 <div>
                     <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Grafik Peringkat Skor SAW (30 Produk)</h2>
@@ -167,8 +167,33 @@
             <div id="rankingChart" class="flex-1 w-full min-h-[550px]"></div>
         </div>
 
+        <div class="space-y-5">
+            <section class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Highlights</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Produk dengan skor tertinggi pada periode ini</p>
+                    </div>
+                    <span class="rounded-lg bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand-700">Top 5</span>
+                </div>
+                <div class="divide-y divide-slate-100">
+                    @foreach($sawResults->take(5) as $res)
+                        <button type="button" @click="openProductDrilldown({{ $res->product_id }})" class="flex w-full items-center gap-3 py-3 text-left transition hover:bg-brand-50/50">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $res->rank === 1 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600' }} text-xs font-extrabold">
+                                {{ $res->rank }}
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-xs font-bold text-slate-800">{{ $res->product->name }}</span>
+                                <span class="mt-0.5 block text-[10px] text-slate-400">{{ $res->product->code }} · {{ ucfirst($res->priority_tier) }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs font-extrabold text-brand-700">{{ number_format((float) $res->final_score, 4) }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </section>
+
         <!-- AHP Criteria Weights & Interactive Drill-Down -->
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Bobot Kriteria AHP</h2>
@@ -203,6 +228,7 @@
                     Buka Simulator Sensitivitas (What-If)
                 </button>
             </div>
+        </div>
         </div>
     </div>
 
@@ -293,7 +319,7 @@
     </div>
 
     <!-- Peringkat SAW 30 Produk Table Section -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h2 class="text-base font-extrabold text-slate-900">Tabel Lengkap Peringkat & Rekomendasi Produksi</h2>
@@ -695,9 +721,9 @@ function dashboardHandler() {
             const tiers = @json($chartTiers);
 
             const colors = tiers.map(t => {
-                if (t === 'utama') return '#10b981'; // emerald
-                if (t === 'menengah') return '#f59e0b'; // amber
-                return '#f43f5e'; // rose
+                if (t === 'utama') return '#4D2A00';
+                if (t === 'menengah') return '#FF9A00';
+                return '#FF9D50';
             });
 
             const options = {
@@ -731,7 +757,7 @@ function dashboardHandler() {
                 dataLabels: {
                     enabled: true,
                     textAnchor: 'start',
-                    style: { colors: ['#1e293b'], fontSize: '11px', fontFamily: 'Plus Jakarta Sans' },
+                    style: { colors: ['#4D2A00'], fontSize: '11px', fontFamily: 'Plus Jakarta Sans' },
                     formatter: function (val, opt) {
                         return '#' + (opt.dataPointIndex + 1) + '  ' + opt.w.globals.labels[opt.dataPointIndex] + ': ' + val.toFixed(4);
                     },
@@ -785,7 +811,7 @@ function dashboardHandler() {
                         }
                     }
                 },
-                colors: ['#0284c7', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                colors: ['#4D2A00', '#FF9A00', '#FF9D50', '#F7DD7D', '#4D2A00'],
                 legend: { position: 'bottom', fontSize: '11px', fontFamily: 'Plus Jakarta Sans' },
                 dataLabels: {
                     enabled: true,
@@ -839,7 +865,7 @@ function dashboardHandler() {
                     data: sales.map(s => s.units)
                 }],
                 chart: { type: 'bar', height: 160, toolbar: { show: false } },
-                colors: ['#0284c7'],
+                colors: ['#FF9A00'],
                 plotOptions: { bar: { borderRadius: 4, columnWidth: '45%' } },
                 dataLabels: { enabled: true, style: { fontSize: '10px' } },
                 xaxis: {
@@ -858,7 +884,7 @@ function dashboardHandler() {
             const options = {
                 series: [{ name: 'Skor Normalisasi (%)', data: values }],
                 chart: { height: 190, type: 'radar', toolbar: { show: false } },
-                colors: ['#10b981'],
+                colors: ['#FF9D50'],
                 xaxis: { categories: labels, labels: { style: { fontSize: '10px' } } },
                 yaxis: { max: 100, min: 0, labels: { show: false } }
             };
@@ -876,7 +902,7 @@ function dashboardHandler() {
                 }],
                 chart: { height: 190, type: 'bar', toolbar: { show: false } },
                 plotOptions: { bar: { borderRadius: 4, horizontal: true } },
-                colors: ['#9e472a'],
+                colors: ['#4D2A00'],
                 xaxis: {
                     categories: breakdown.map(b => b.criterion_code),
                     labels: { style: { fontSize: '10px' } }

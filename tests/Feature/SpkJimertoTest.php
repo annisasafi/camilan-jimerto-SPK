@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\DashboardController;
 use App\Models\CalculationRun;
 use App\Models\Criterion;
 use App\Models\MonthlySalesRecap;
@@ -11,6 +12,8 @@ use App\Services\AhpService;
 use App\Services\SalesRecapSyncService;
 use App\Services\SawService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class SpkJimertoTest extends TestCase
@@ -34,6 +37,14 @@ class SpkJimertoTest extends TestCase
         $response->assertSee('Camilan Jimerto');
         $response->assertSee('Rengginang'); // Rank #1 product
         $response->assertSee('Tingkat Permintaan');
+    }
+
+    public function test_homepage_opens_system_dashboard_and_requires_authentication(): void
+    {
+        $this->get('/')->assertRedirect('/login');
+
+        $route = Route::getRoutes()->match(Request::create('/'));
+        $this->assertSame(DashboardController::class . '@index', $route->getActionName());
     }
 
     public function test_ahp_consistency_and_weights_calculation(): void
