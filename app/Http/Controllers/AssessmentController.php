@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\CalculationRun;
 use App\Models\Criterion;
 use App\Models\Product;
@@ -68,6 +69,10 @@ class AssessmentController extends Controller
 
         // Recalculate SAW
         $this->sawService->calculateAndSave($run);
+        ActivityLog::record('assessment_updated', "Penilaian operasional periode '{$run->title}' diperbarui dan peringkat dihitung ulang.", [
+            'run_id' => $run->id,
+            'products' => count($validated['items']),
+        ]);
 
         return redirect()->route('assessments.index', ['run_id' => $run->id])
             ->with('success', 'Penilaian operasional 30 produk berhasil diperbarui dan peringkat SAW otomatis dihitung ulang.');

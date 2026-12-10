@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Criterion;
 use Illuminate\Http\Request;
 
@@ -24,6 +25,9 @@ class CriterionController extends Controller
         ]);
 
         $criterion->update($validated);
+        ActivityLog::record('criterion_updated', "Kriteria {$criterion->code} diperbarui.", [
+            'criterion_id' => $criterion->id,
+        ]);
         return back()->with('success', "Kriteria {$criterion->code} berhasil diperbarui.");
     }
 }

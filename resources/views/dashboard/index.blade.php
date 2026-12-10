@@ -3,13 +3,12 @@
 @section('title', 'Dashboard SPK Prioritas Produksi')
 
 @section('content')
-<div class="space-y-5" x-data="dashboardHandler()">
-
-    <!-- Header & Period Filter -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+<div class="dashboard-page space-y-5" x-data="dashboardHandler()">
+    <!-- Dashboard Greeting -->
+    <div class="flex flex-col gap-4 rounded-xl border-2 border-amber-300 bg-amber-100 p-5 shadow-sm md:flex-row md:items-center md:justify-between">
         <div>
             <div class="flex items-center gap-2">
-                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Dashboard SPK Prioritas Produksi</h1>
+                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Selamat datang, {{ Auth::user()->name }}</h1>
                 @if($currentRun->is_active_dashboard)
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
@@ -17,70 +16,47 @@
                     </span>
                 @endif
             </div>
-            <p class="text-xs text-slate-500 mt-1">
-                Kombinasi Metode AHP (Penetapan Bobot Kriteria) & SAW (Pemeringkatan 30 Alternatif Produk)
+            <p class="text-xs text-slate-600 mt-1">
+                {{ Auth::user()->role === 'admin' ? 'Admin · Kelola data dan pantau rekomendasi produksi.' : 'Pemilik UMKM · Tinjau rekomendasi dan bobot kriteria.' }}
+                Periode {{ $currentRun->start_period }} s.d. {{ $currentRun->end_period }}.
             </p>
         </div>
 
-        <!-- Period Selector & Action Shortcuts -->
-        <div class="flex flex-wrap items-center gap-3">
-            <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
-                <label class="text-xs font-bold text-slate-500 uppercase">Periode:</label>
-                <select name="run_id" onchange="this.form.submit()" class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-brand-500 outline-none">
-                    @foreach($runs as $r)
-                        <option value="{{ $r->id }}" {{ $r->id == $currentRun->id ? 'selected' : '' }}>
-                            {{ $r->title }} ({{ $r->start_period }} s.d. {{ $r->end_period }}) {{ $r->is_active_dashboard ? '★' : '' }}
-                        </option>
-                    @endforeach
-                </select>
-            </form>
-
-            @if(Auth::user()->isAdmin())
-                <a href="{{ route('sales-recaps.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    Update Rekap Penjualan
-                </a>
-            @endif
-
-            <div class="text-[11px] text-slate-400 border-l border-slate-200 pl-3">
-                Sinkronisasi: <span class="font-medium text-slate-600">{{ $currentRun->updated_at->diffForHumans() }}</span>
-            </div>
-        </div>
+        @if(Auth::user()->isAdmin())
+            <a href="{{ route('sales-recaps.index') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border-2 border-brand-300 bg-brand-100 px-3 py-2 text-xs font-bold text-brand-800 transition hover:bg-brand-200">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Update Rekap Penjualan
+            </a>
+        @endif
     </div>
 
-    <!-- 4 KPI Summary Cards -->
+    <!-- KPI Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <!-- Card 1: Top Product -->
-        <div class="bg-gradient-to-br from-emerald-500 to-teal-700 text-white p-5 rounded-xl shadow-md relative overflow-hidden">
+        <!-- Evaluated Products -->
+        <a href="{{ Auth::user()->isAdmin() ? route('products.index') : '#rankingChart' }}" aria-label="Lihat produk yang dinilai" class="relative block overflow-hidden rounded-xl border-2 border-emerald-400 bg-gradient-to-br from-emerald-500 to-teal-700 p-5 text-white shadow-md transition duration-200 hover:-translate-y-1 hover:brightness-105 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300">
             <div class="relative z-10">
-                <div class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Produk Prioritas #1</div>
-                <div class="text-xl font-extrabold mt-1 truncate">{{ $topProduct?->product->name ?? 'Belum ada data' }}</div>
-                <div class="mt-2 flex items-center justify-between text-xs text-emerald-100">
-                    <span>Skor Preferensi: <strong class="text-white text-sm font-black">{{ $topProduct?->final_score ?? '0.0000' }}</strong></span>
-                    <span class="bg-white/20 px-2 py-0.5 rounded-full font-bold uppercase text-[10px]">{{ $topProduct?->product->code ?? 'A?' }}</span>
-                </div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Produk Dinilai</div>
+                <div class="mt-1 text-3xl font-extrabold">{{ $evaluatedProductsCount }}</div>
+                <div class="mt-1 text-xs text-emerald-100">dari 30 alternatif produk</div>
             </div>
-            <div class="absolute -right-3 -bottom-3 text-white/10 font-black text-7xl select-none">#1</div>
-        </div>
+            <div class="absolute -right-3 -bottom-3 text-emerald-300 font-black text-7xl select-none">30</div>
+        </a>
 
-        <!-- Card 2: Total Demand Active Period -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <!-- Top Priority Count -->
+        <a href="#rankingChart" aria-label="Lihat peringkat prioritas utama" class="flex flex-col justify-between rounded-xl border-2 border-emerald-300 bg-emerald-50 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300">
             <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Volume Permintaan</div>
-                <div class="text-2xl font-black text-slate-900 mt-1">
-                    {{ number_format($totalDemandUnits, 0, ',', '.') }} <span class="text-sm font-semibold text-slate-500">unit</span>
-                </div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Prioritas Utama</div>
+                <div class="mt-1 text-3xl font-black text-emerald-700">{{ $tierCounts['utama'] }}</div>
             </div>
-            <div class="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                <span>Periode {{ $currentRun->start_period }} s.d. {{ $currentRun->end_period }}</span>
+            <div class="mt-2 text-xs text-slate-600">
+                Produk untuk dijadwalkan produksi rutin
             </div>
-        </div>
+        </a>
 
-        <!-- Card 3: AHP Consistency Status -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <!-- AHP Consistency -->
+        <a href="{{ route('ahp.index', ['run_id' => $currentRun->id]) }}" aria-label="Lihat detail konsistensi AHP" class="flex flex-col justify-between rounded-xl border-2 border-sky-300 bg-sky-50 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-sky-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300">
             <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Status Konsistensi AHP</div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Status Konsistensi AHP</div>
                 <div class="flex items-center gap-2 mt-1">
                     <span class="text-2xl font-black {{ $currentRun->is_consistent ? 'text-emerald-600' : 'text-rose-600' }}">
                         CR = {{ number_format((float) $currentRun->consistency_ratio, 4) }}
@@ -96,29 +72,33 @@
                     @endif
                 </div>
             </div>
-            <div class="mt-2 text-xs text-slate-500">
+            <div class="mt-2 text-xs text-slate-600">
                 λ maks: <strong class="text-slate-700">{{ number_format((float) $currentRun->lambda_max, 4) }}</strong> • CI: <strong class="text-slate-700">{{ number_format((float) $currentRun->consistency_index, 4) }}</strong>
             </div>
-        </div>
+        </a>
 
-        <!-- Card 4: Most Influential Criterion -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <!-- Sales Transactions -->
+        <a href="{{ route('sales-recaps.transactions') }}" aria-label="Lihat data transaksi penjualan" class="flex flex-col justify-between rounded-xl border-2 border-brand-300 bg-brand-50 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300">
             <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kriteria Terbobot Tertinggi</div>
-                <div class="text-lg font-black text-slate-900 mt-1 truncate">
-                    {{ $mostInfluentialCrit?->name ?? '-' }} ({{ $mostInfluentialCrit?->code }})
+                <div class="text-xs font-bold uppercase tracking-wider text-brand-700">Transaksi Penjualan</div>
+                <div class="mt-1 text-2xl font-black text-brand-700">
+                    {{ number_format($totalTransactions, 0, ',', '.') }}
                 </div>
             </div>
-            <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
-                <span>Bobot AHP: <strong class="text-brand-600 font-bold">{{ number_format($maxWeight * 100, 1) }}%</strong></span>
-                <span class="text-[10px] uppercase font-bold text-slate-400">{{ $mostInfluentialCrit?->attribute_type }}</span>
+            <div class="mt-2 flex items-center justify-between text-xs text-slate-600">
+                <span>Volume: <strong class="text-slate-700">{{ number_format($totalDemandUnits, 0, ',', '.') }} unit</strong></span>
+                <span class="text-[10px] font-medium text-slate-600">Periode aktif</span>
             </div>
-        </div>
+        </a>
     </div>
+
+    @if($adminOverview)
+        @include('dashboard.admin-summary')
+    @endif
 
     <!-- Tier Cluster Badges Info -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+        <div class="flex items-center justify-between rounded-xl border-2 border-emerald-300 bg-emerald-100 p-3.5">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-black flex items-center justify-center text-xs">
                     {{ $tierCounts['utama'] }}
@@ -129,7 +109,7 @@
                 </div>
             </div>
         </div>
-        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between">
+        <div class="flex items-center justify-between rounded-xl border-2 border-amber-300 bg-amber-100 p-3.5">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-amber-500 text-white font-black flex items-center justify-center text-xs">
                     {{ $tierCounts['menengah'] }}
@@ -140,7 +120,7 @@
                 </div>
             </div>
         </div>
-        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center justify-between">
+        <div class="flex items-center justify-between rounded-xl border-2 border-rose-300 bg-rose-100 p-3.5">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-rose-500 text-white font-black flex items-center justify-center text-xs">
                     {{ $tierCounts['rendah'] }}
@@ -153,47 +133,53 @@
         </div>
     </div>
 
-    <!-- Main Analytics Section: Chart & AHP Weights side by side -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+    <!-- Full-width product ranking chart -->
+    <div class="grid grid-cols-1 gap-5">
         <!-- Horizontal Bar Chart: 30 Products -->
-        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+        <div class="flex flex-col rounded-xl border-2 border-brand-400 bg-brand-100 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <div>
                     <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Grafik Peringkat Skor SAW (30 Produk)</h2>
-                    <p class="text-xs text-slate-500">Klik batang produk untuk membuka analisis mendalam (Drill-Down Level 2)</p>
+                    <p class="text-xs text-slate-600">Klik batang produk untuk membuka analisis mendalam (Drill-Down Level 2)</p>
                 </div>
                 <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg font-medium">Interaktif ApexCharts</span>
             </div>
             <div id="rankingChart" class="flex-1 w-full min-h-[550px]"></div>
         </div>
+    </div>
 
-        <div class="space-y-5">
-            <section class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <div>
+            <section class="rounded-xl border-2 border-amber-400 bg-amber-100 p-5 shadow-sm">
                 <div class="flex items-center justify-between mb-3">
                     <div>
                         <h2 class="text-sm font-extrabold text-slate-900">Highlights</h2>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Produk dengan skor tertinggi pada periode ini</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Produk dengan skor tertinggi pada periode ini</p>
                     </div>
-                    <span class="rounded-lg bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand-700">Top 5</span>
+                    <span class="rounded-lg bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand-700">Top 8</span>
                 </div>
                 <div class="divide-y divide-slate-100">
-                    @foreach($sawResults->take(5) as $res)
-                        <button type="button" @click="openProductDrilldown({{ $res->product_id }})" class="flex w-full items-center gap-3 py-3 text-left transition hover:bg-brand-50/50">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $res->rank === 1 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600' }} text-xs font-extrabold">
-                                {{ $res->rank }}
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block truncate text-xs font-bold text-slate-800">{{ $res->product->name }}</span>
-                                <span class="mt-0.5 block text-[10px] text-slate-400">{{ $res->product->code }} · {{ ucfirst($res->priority_tier) }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs font-extrabold text-brand-700">{{ number_format((float) $res->final_score, 4) }}</span>
-                        </button>
+                @foreach($rankingHighlights as $item)
+                    <button type="button" @click="openProductDrilldown({{ $item['product_id'] }})" class="flex w-full items-center gap-2.5 py-2.5 text-left transition hover:bg-brand-100">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full {{ $item['rank'] === 1 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600' }} text-[11px] font-extrabold">
+                            {{ $item['rank'] }}
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-xs font-bold text-slate-800">{{ $item['product_name'] }}</span>
+                            <span class="block truncate text-[10px] font-medium text-slate-600">Faktor dominan: {{ $item['dominant_criterion'] }}</span>
+                        </span>
+                        <span class="shrink-0 text-right">
+                            <span class="block text-xs font-extrabold text-brand-700">{{ number_format((float) $item['final_score'], 4) }}</span>
+                            <span class="text-[9px] font-bold uppercase {{ $item['priority_tier'] === 'utama' ? 'text-emerald-700' : ($item['priority_tier'] === 'menengah' ? 'text-amber-700' : 'text-rose-700') }}">{{ $item['priority_tier'] }}</span>
+                        </span>
+                    </button>
                     @endforeach
                 </div>
             </section>
+        </div>
 
         <!-- AHP Criteria Weights & Interactive Drill-Down -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="flex flex-col justify-between rounded-xl border-2 border-emerald-400 bg-emerald-100 p-5 shadow-sm">
             <div>
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Bobot Kriteria AHP</h2>
@@ -201,16 +187,16 @@
                         Ubah Bobot &rarr;
                     </a>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Klik kriteria pada chart untuk melihat distribusi 30 produk pada kriteria tersebut</p>
+                <p class="text-xs text-slate-600 mb-3">Klik kriteria pada chart untuk melihat distribusi 30 produk pada kriteria tersebut</p>
                 <div id="ahpChart" class="min-h-[260px]"></div>
 
                 <!-- Criteria Table List -->
                 <div class="space-y-2 mt-4">
                     @foreach($criteria as $c)
-                        <button type="button" @click="openCriterionDrilldown({{ $c->id }})" class="w-full text-left p-2.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 transition flex items-center justify-between group">
+                        <button type="button" @click="openCriterionDrilldown({{ $c->id }})" class="w-full text-left p-2.5 rounded-xl border-2 border-emerald-300 bg-white hover:border-brand-500 hover:bg-brand-100 transition flex items-center justify-between group">
                             <div>
                                 <span class="text-xs font-bold text-slate-800 group-hover:text-brand-700">{{ $c->code }} - {{ $c->name }}</span>
-                                <div class="text-[10px] text-slate-400">{{ $c->attribute_type === 'benefit' ? 'Benefit (Makin tinggi makin baik)' : 'Cost (Makin rendah makin baik)' }}</div>
+                                <div class="text-[10px] font-medium text-slate-600">{{ $c->attribute_type === 'benefit' ? 'Benefit (Makin tinggi makin baik)' : 'Cost (Makin rendah makin baik)' }}</div>
                             </div>
                             <div class="text-right">
                                 <span class="text-xs font-black text-slate-900">{{ number_format(($weights[$c->id] ?? 0) * 100, 1) }}%</span>
@@ -229,7 +215,6 @@
                 </button>
             </div>
         </div>
-        </div>
     </div>
 
     <!-- What-If Sensitivity Simulator Drawer / Panel -->
@@ -246,7 +231,7 @@
             </div>
             <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-slate-300">Total Bobot:</span>
-                <span class="text-sm font-black px-3 py-1 rounded-lg" :class="simTotalWeight === 100 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'" x-text="simTotalWeight + '%'"></span>
+                <span class="text-sm font-black px-3 py-1 rounded-lg border-2" :class="simTotalWeight === 100 ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-rose-700 text-white border-rose-400'" x-text="simTotalWeight + '%'"></span>
                 <button @click="resetSimulatorWeights()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold transition">
                     Reset Bobot
                 </button>
@@ -257,7 +242,7 @@
         <!-- Sliders Grid for C1 - C5 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             @foreach($criteria as $c)
-                <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                <div class="bg-slate-800 p-3.5 rounded-xl border-2 border-slate-600">
                     <div class="flex justify-between items-center text-xs mb-1.5">
                         <span class="font-bold text-amber-300">{{ $c->code }}</span>
                         <span class="font-black text-white text-sm" x-text="simWeights[{{ $c->id }}] + '%'"></span>
@@ -275,7 +260,7 @@
         <div x-show="simulatedRankings.length > 0" class="pt-2">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2 flex items-center justify-between">
                 <span>Hasil Simulasi Pemeringkatan Baru (Top 10)</span>
-                <span class="text-[11px] text-slate-400 font-normal">Perubahan posisi dibanding ranking dasar</span>
+                <span class="text-[11px] font-medium text-slate-200">Perubahan posisi dibanding ranking dasar</span>
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-700">
                 <table class="w-full text-left text-xs">
@@ -289,7 +274,7 @@
                             <th class="p-2.5">Klaster Baru</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-700 bg-slate-800/40">
+                    <tbody class="divide-y divide-slate-700 bg-slate-800">
                         <template x-for="item in simulatedRankings.slice(0, 10)" :key="item.product_id">
                             <tr>
                                 <td class="p-2.5 font-black text-amber-400" x-text="'#' + item.rank"></td>
@@ -307,7 +292,7 @@
                                 <td class="p-2.5 font-mono text-slate-200" x-text="item.final_score"></td>
                                 <td class="p-2.5">
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase"
-                                        :class="item.priority_tier === 'utama' ? 'bg-emerald-500/20 text-emerald-300' : (item.priority_tier === 'menengah' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300')"
+                                        :class="item.priority_tier === 'utama' ? 'bg-emerald-700 text-white' : (item.priority_tier === 'menengah' ? 'bg-amber-600 text-white' : 'bg-rose-700 text-white')"
                                         x-text="item.priority_tier"></span>
                                 </td>
                             </tr>
@@ -316,14 +301,32 @@
                 </table>
             </div>
         </div>
+
+        <form action="{{ route('simulations.scenarios.store') }}" method="POST" class="flex flex-col gap-3 rounded-xl border-2 border-amber-400 bg-amber-300 p-4 sm:flex-row sm:items-end sm:justify-between">
+            @csrf
+            <input type="hidden" name="run_id" value="{{ $currentRun->id }}">
+            @foreach($criteria as $criterion)
+                <input type="hidden" name="weights[{{ $criterion->id }}]" :value="simWeights[{{ $criterion->id }}]">
+            @endforeach
+            <label class="min-w-0 flex-1 text-xs font-extrabold text-amber-950">
+                Nama skenario
+                <input type="text" name="title" required maxlength="120" placeholder="Contoh: Prioritas penjualan"
+                       class="mt-1 w-full rounded-lg border-2 border-amber-500 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-amber-700">
+            </label>
+            <button type="submit" class="rounded-lg border-2 border-amber-900 bg-amber-800 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-amber-900">
+                Simpan sebagai skenario
+            </button>
+        </form>
     </div>
 
+    @include('dashboard.simulation-scenarios')
+
     <!-- Peringkat SAW 30 Produk Table Section -->
-    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+    <div class="space-y-4 rounded-xl border-2 border-sky-400 bg-sky-100 p-5 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h2 class="text-base font-extrabold text-slate-900">Tabel Lengkap Peringkat & Rekomendasi Produksi</h2>
-                <p class="text-xs text-slate-500">Pilih baris produk untuk membuka drill-down, atau centang 2-3 produk untuk komparasi head-to-head</p>
+                <p class="text-xs text-slate-600">Pilih baris produk untuk membuka drill-down, atau centang 2-3 produk untuk komparasi head-to-head</p>
             </div>
 
             <!-- Filters & Comparison Button -->
@@ -331,16 +334,16 @@
                 <!-- Cluster Filter -->
                 <div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold">
                     <button type="button" @click="clusterFilter = 'all'" :class="clusterFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'" class="px-3 py-1.5 rounded-lg transition">
-                        Semua (30)
+                        Semua ({{ $evaluatedProductsCount }})
                     </button>
                     <button type="button" @click="clusterFilter = 'utama'" :class="clusterFilter === 'utama' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600'" class="px-3 py-1.5 rounded-lg transition">
-                        Utama (10)
+                        Utama ({{ $tierCounts['utama'] }})
                     </button>
                     <button type="button" @click="clusterFilter = 'menengah'" :class="clusterFilter === 'menengah' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600'" class="px-3 py-1.5 rounded-lg transition">
-                        Menengah (10)
+                        Menengah ({{ $tierCounts['menengah'] }})
                     </button>
                     <button type="button" @click="clusterFilter = 'rendah'" :class="clusterFilter === 'rendah' ? 'bg-rose-500 text-white shadow-xs' : 'text-slate-600'" class="px-3 py-1.5 rounded-lg transition">
-                        Rendah (10)
+                        Rendah ({{ $tierCounts['rendah'] }})
                     </button>
                 </div>
 
@@ -384,7 +387,7 @@
                             $rawC4 = $pAssess?->firstWhere('criterion_id', $criteria[3]->id)?->raw_value ?? 0;
                             $rawC5 = $pAssess?->firstWhere('criterion_id', $criteria[4]->id)?->raw_value ?? 0;
                         @endphp
-                        <tr class="hover:bg-brand-50/40 transition cursor-pointer"
+                        <tr class="hover:bg-brand-100 transition cursor-pointer"
                             x-show="clusterFilter === 'all' || clusterFilter === '{{ $res->priority_tier }}'">
                             <td class="p-3 text-center" @click.stop>
                                 <input type="checkbox" :value="{{ $res->product_id }}" x-model="selectedProducts"
@@ -396,7 +399,7 @@
                                     #{{ $res->rank }}
                                 </span>
                             </td>
-                            <td class="p-3 font-bold text-slate-500">{{ $res->product->code }}</td>
+                            <td class="p-3 font-bold text-slate-600">{{ $res->product->code }}</td>
                             <td class="p-3 font-bold text-slate-900" @click="openProductDrilldown({{ $res->product_id }})">
                                 <span class="hover:underline text-brand-700">{{ $res->product->name }}</span>
                             </td>
@@ -436,31 +439,33 @@
         </div>
     </div>
 
-    <!-- Slide-Over Drawer: Product Drilldown (Level 2) -->
-    <div x-show="drawerOpen" x-cloak class="fixed inset-0 z-50 overflow-hidden">
-        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity" @click="drawerOpen = false"></div>
-        <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div class="w-screen max-w-2xl bg-white shadow-2xl flex flex-col justify-between overflow-y-auto">
-                <!-- Drawer Header -->
-                <div class="p-6 border-b border-slate-200 bg-slate-50 sticky top-0 z-20">
+    <!-- Centered Modal: Product Drilldown (Level 2) -->
+    <div x-show="productModalOpen" x-cloak
+         @keydown.escape.window="productModalOpen = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" @click="productModalOpen = false"></div>
+        <section role="dialog" aria-modal="true" aria-labelledby="productDrilldownTitle"
+                 class="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+                <!-- Modal Header -->
+                <div class="shrink-0 border-b border-slate-200 bg-slate-50 p-6">
                     <div class="flex items-start justify-between">
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-brand-100 text-brand-800" x-text="drillProduct.code"></span>
-                                <h3 class="text-xl font-extrabold text-slate-900" x-text="drillProduct.name"></h3>
+                                <h3 id="productDrilldownTitle" class="text-xl font-extrabold text-slate-900" x-text="drillProduct.name"></h3>
                             </div>
                             <div class="flex items-center gap-2 mt-2">
                                 <span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="drillRanking.tier_badge" x-text="drillRanking.tier_label"></span>
                                 <span class="text-xs font-bold text-slate-600">Peringkat #<span x-text="drillRanking.rank"></span></span>
-                                <span class="text-xs text-slate-400">• Skor Vi: <strong class="text-slate-800 font-black" x-text="drillRanking.final_score"></strong></span>
+                                <span class="text-xs font-medium text-slate-600">• Skor Vi: <strong class="text-slate-800 font-black" x-text="drillRanking.final_score"></strong></span>
                             </div>
                         </div>
-                        <button @click="drawerOpen = false" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 text-lg leading-none">&times;</button>
+                        <button type="button" aria-label="Tutup detail produk" @click="productModalOpen = false" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 text-lg leading-none">&times;</button>
                     </div>
                 </div>
 
-                <!-- Drawer Body -->
-                <div class="p-6 space-y-6 flex-1">
+                <!-- Modal Body -->
+                <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-6">
                     <!-- Narrative Explanation Box -->
                     <div class="p-4 rounded-xl bg-gradient-to-r from-brand-50 to-amber-50 border border-brand-200 text-xs text-slate-800 leading-relaxed space-y-1">
                         <div class="font-extrabold text-brand-900 flex items-center gap-1.5">
@@ -475,7 +480,7 @@
                         <div class="flex items-center justify-between mb-2">
                             <div>
                                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Rincian Penjualan Bulanan (Pembentuk C1)</h4>
-                                <p class="text-[11px] text-slate-500">Berdasarkan data tabel rekap penjualan bulanan</p>
+                                <p class="text-[11px] font-medium text-slate-600">Berdasarkan data tabel rekap penjualan bulanan</p>
                             </div>
                             <span class="text-xs font-black text-brand-600" x-text="'Total: ' + drillMonthlySales.reduce((acc, i) => acc + i.units, 0) + ' unit'"></span>
                         </div>
@@ -514,7 +519,7 @@
                                         <tr class="hover:bg-slate-50">
                                             <td class="p-2">
                                                 <strong x-text="row.criterion_code" class="text-brand-600"></strong> - <span x-text="row.criterion_name"></span>
-                                                <span class="block text-[10px] text-slate-400" x-text="row.attribute_type + ' • ' + row.unit_or_scale"></span>
+                                                <span class="block text-[10px] font-medium text-slate-600" x-text="row.attribute_type + ' • ' + row.unit_or_scale"></span>
                                             </td>
                                             <td class="p-2 text-right font-mono" x-text="row.raw_value"></td>
                                             <td class="p-2 text-right font-mono font-semibold" x-text="row.normalized_value"></td>
@@ -529,15 +534,14 @@
                     </div>
                 </div>
 
-                <!-- Drawer Footer -->
-                <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
-                    <span class="text-xs text-slate-500">Evaluasi Periode: <strong x-text="drillEvaluationPeriod"></strong></span>
-                    <button @click="drawerOpen = false" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+                <!-- Modal Footer -->
+                <div class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50 p-4">
+                    <span class="text-xs font-medium text-slate-600">Evaluasi Periode: <strong x-text="drillEvaluationPeriod"></strong></span>
+                    <button type="button" @click="productModalOpen = false" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
                         Tutup
                     </button>
                 </div>
-            </div>
-        </div>
+        </section>
     </div>
 
     <!-- Modal Criterion Drilldown -->
@@ -550,7 +554,7 @@
                         <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-800 text-xs font-black" x-text="selectedCriterion.code"></span>
                         <h3 class="text-base font-extrabold text-slate-900" x-text="selectedCriterion.name"></h3>
                     </div>
-                    <p class="text-xs text-slate-500 mt-1">
+                    <p class="text-xs font-medium text-slate-600 mt-1">
                         Distribusi & peringkat 30 produk khusus pada kriteria ini (Bobot AHP: <strong x-text="(selectedCriterionWeight * 100).toFixed(1) + '%'"></strong>)
                     </p>
                 </div>
@@ -572,12 +576,12 @@
                     <tbody class="divide-y divide-slate-100 font-medium">
                         <template x-for="(item, idx) in criterionProducts" :key="item.product_id">
                             <tr class="hover:bg-slate-50">
-                                <td class="p-2.5 text-center font-bold text-slate-500" x-text="'#' + (idx + 1)"></td>
+                                <td class="p-2.5 text-center font-bold text-slate-600" x-text="'#' + (idx + 1)"></td>
                                 <td class="p-2.5 font-bold text-slate-900" x-text="item.product_name + ' (' + item.product_code + ')'"></td>
                                 <td class="p-2.5 text-right font-mono font-bold" x-text="item.raw_value"></td>
                                 <td class="p-2.5 text-right font-mono" x-text="item.normalized_value"></td>
                                 <td class="p-2.5 text-right font-mono font-black text-brand-600" x-text="item.weighted_value"></td>
-                                <td class="p-2.5 text-center text-slate-500" x-text="'Rank #' + item.overall_rank"></td>
+                                <td class="p-2.5 text-center text-slate-600" x-text="'Rank #' + item.overall_rank"></td>
                             </tr>
                         </template>
                     </tbody>
@@ -599,7 +603,7 @@
             <div class="flex items-start justify-between border-b border-slate-200 pb-3">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Perbandingan Produk Berdampingan (Head-to-Head)</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Membandingkan <span x-text="selectedProducts.length"></span> produk terpilih untuk pertimbangan alokasi kapasitas produksi</p>
+                    <p class="text-xs font-medium text-slate-600 mt-0.5">Membandingkan <span x-text="selectedProducts.length"></span> produk terpilih untuk pertimbangan alokasi kapasitas produksi</p>
                 </div>
                 <button @click="comparisonModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
             </div>
@@ -639,7 +643,7 @@
                                 <tr>
                                     <td class="p-3">
                                         <strong class="text-brand-700">{{ $crit->code }}</strong> - {{ $crit->name }}
-                                        <span class="text-[10px] text-slate-400 block">{{ $crit->unit_or_scale }}</span>
+                                        <span class="block text-[10px] font-medium text-slate-600">{{ $crit->unit_or_scale }}</span>
                                     </td>
                                     <template x-for="p in comparedProductsData" :key="'crit_{{ $crit->id }}_' + p.product.id">
                                         <td class="p-3 text-center font-mono">
@@ -665,13 +669,56 @@
 </div>
 @endsection
 
+@push('styles')
+<style>
+    .dashboard-page [class*="border-2"] {
+        border-width: 1.5px;
+    }
+
+    .dashboard-page [class*="border-2"][class*="border-brand-"] {
+        border-color: #E4BDAA;
+    }
+
+    .dashboard-page [class*="border-2"][class*="border-amber-"] {
+        border-color: #EAD9A7;
+    }
+
+    .dashboard-page [class*="border-2"][class*="border-emerald-"],
+    .dashboard-page [class*="border-2"][class*="border-sky-"],
+    .dashboard-page [class*="border-2"][class*="border-teal-"] {
+        border-color: #C8D2BB;
+    }
+
+    .dashboard-page [class*="border-2"][class*="border-rose-"] {
+        border-color: #E5B9AA;
+    }
+
+    .dashboard-page [class*="border-2"][class*="border-violet-"] {
+        border-color: #D0C2B5;
+    }
+
+    .dashboard-page [class*="border-2"][class*="border-slate-"] {
+        border-color: #D8CBBE;
+    }
+
+    .dashboard-page a[aria-label="Lihat produk yang dinilai"] {
+        border-color: #82916F;
+    }
+
+    .dashboard-page .divide-y-2 > :not(:first-child) {
+        border-top-width: 1px;
+        border-color: #EAD9A7;
+    }
+</style>
+@endpush
+
 @push('scripts')
 <script>
 function dashboardHandler() {
     return {
         clusterFilter: 'all',
         selectedProducts: [],
-        drawerOpen: false,
+        productModalOpen: false,
         criterionModalOpen: false,
         comparisonModalOpen: false,
         simulatorOpen: false,
@@ -710,7 +757,25 @@ function dashboardHandler() {
         init() {
             this.initRankingChart();
             this.initAhpChart();
+            this.initAdminSalesTrendChart();
             this.runSimulation();
+        },
+
+        initAdminSalesTrendChart() {
+            const el = document.querySelector('#adminSalesTrendChart');
+            const trend = @json($monthlyTrendChartData);
+            if (!el || trend.length === 0) return;
+
+            new ApexCharts(el, {
+                series: [{ name: 'Unit terjual', data: trend.map(item => item.units) }],
+                chart: { type: 'bar', height: 190, toolbar: { show: false }, fontFamily: 'Poppins' },
+                colors: ['#C7653B'],
+                plotOptions: { bar: { borderRadius: 4, columnWidth: '48%' } },
+                dataLabels: { enabled: true, style: { fontSize: '10px' } },
+                xaxis: { categories: trend.map(item => item.label), labels: { style: { fontSize: '10px' } } },
+                yaxis: { labels: { style: { fontSize: '10px' } } },
+                tooltip: { y: { formatter: value => `${value} unit` } }
+            }).render();
         },
 
         // 1. Horizontal Bar Chart for 30 Products
@@ -721,9 +786,9 @@ function dashboardHandler() {
             const tiers = @json($chartTiers);
 
             const colors = tiers.map(t => {
-                if (t === 'utama') return '#4D2A00';
-                if (t === 'menengah') return '#FF9A00';
-                return '#FF9D50';
+                if (t === 'utama') return '#687A52';
+                if (t === 'menengah') return '#E5B45B';
+                return '#C7653B';
             });
 
             const options = {
@@ -735,6 +800,7 @@ function dashboardHandler() {
                     type: 'bar',
                     height: 650,
                     toolbar: { show: true },
+                    fontFamily: 'Poppins',
                     events: {
                         dataPointSelection: (event, chartContext, config) => {
                             const pId = productIds[config.dataPointIndex];
@@ -757,7 +823,7 @@ function dashboardHandler() {
                 dataLabels: {
                     enabled: true,
                     textAnchor: 'start',
-                    style: { colors: ['#4D2A00'], fontSize: '11px', fontFamily: 'Plus Jakarta Sans' },
+                    style: { colors: ['#3B2A22'], fontSize: '11px', fontFamily: 'Poppins' },
                     formatter: function (val, opt) {
                         return '#' + (opt.dataPointIndex + 1) + '  ' + opt.w.globals.labels[opt.dataPointIndex] + ': ' + val.toFixed(4);
                     },
@@ -768,7 +834,7 @@ function dashboardHandler() {
                     min: 0,
                     max: 1.0,
                     labels: {
-                        style: { fontSize: '11px', fontFamily: 'Plus Jakarta Sans' }
+                        style: { fontSize: '11px', fontFamily: 'Poppins' }
                     }
                 },
                 yaxis: {
@@ -802,6 +868,7 @@ function dashboardHandler() {
                 chart: {
                     type: 'donut',
                     height: 250,
+                    fontFamily: 'Poppins',
                     events: {
                         dataPointSelection: (event, chartContext, config) => {
                             const cId = critIds[config.dataPointIndex];
@@ -811,8 +878,8 @@ function dashboardHandler() {
                         }
                     }
                 },
-                colors: ['#4D2A00', '#FF9A00', '#FF9D50', '#F7DD7D', '#4D2A00'],
-                legend: { position: 'bottom', fontSize: '11px', fontFamily: 'Plus Jakarta Sans' },
+                colors: ['#687A52', '#C7653B', '#FF9850', '#E5B45B', '#3B2A22'],
+                legend: { position: 'bottom', fontSize: '11px', fontFamily: 'Poppins' },
                 dataLabels: {
                     enabled: true,
                     formatter: function (val) {
@@ -832,7 +899,7 @@ function dashboardHandler() {
             chart.render();
         },
 
-        // Open Drill-Down Level 2 Drawer
+        // Open centered product drill-down modal
         async openProductDrilldown(productId) {
             try {
                 const res = await fetch(`/api/drilldown/${productId}?run_id={{ $currentRun->id }}`);
@@ -843,7 +910,7 @@ function dashboardHandler() {
                 this.drillBreakdown = data.breakdown;
                 this.drillMonthlySales = data.monthly_sales;
                 this.drillEvaluationPeriod = data.evaluation_period;
-                this.drawerOpen = true;
+                this.productModalOpen = true;
 
                 this.$nextTick(() => {
                     this.renderDrillSalesChart(data.monthly_sales);
@@ -864,8 +931,8 @@ function dashboardHandler() {
                     name: 'Unit Terjual',
                     data: sales.map(s => s.units)
                 }],
-                chart: { type: 'bar', height: 160, toolbar: { show: false } },
-                colors: ['#FF9A00'],
+                chart: { type: 'bar', height: 160, toolbar: { show: false }, fontFamily: 'Poppins' },
+                colors: ['#E5B45B'],
                 plotOptions: { bar: { borderRadius: 4, columnWidth: '45%' } },
                 dataLabels: { enabled: true, style: { fontSize: '10px' } },
                 xaxis: {
@@ -883,8 +950,8 @@ function dashboardHandler() {
             el.innerHTML = '';
             const options = {
                 series: [{ name: 'Skor Normalisasi (%)', data: values }],
-                chart: { height: 190, type: 'radar', toolbar: { show: false } },
-                colors: ['#FF9D50'],
+                chart: { height: 190, type: 'radar', toolbar: { show: false }, fontFamily: 'Poppins' },
+                colors: ['#FF9850'],
                 xaxis: { categories: labels, labels: { style: { fontSize: '10px' } } },
                 yaxis: { max: 100, min: 0, labels: { show: false } }
             };
@@ -900,9 +967,9 @@ function dashboardHandler() {
                     name: 'Kontribusi Skor',
                     data: breakdown.map(b => b.weighted_contribution)
                 }],
-                chart: { height: 190, type: 'bar', toolbar: { show: false } },
+                chart: { height: 190, type: 'bar', toolbar: { show: false }, fontFamily: 'Poppins' },
                 plotOptions: { bar: { borderRadius: 4, horizontal: true } },
-                colors: ['#4D2A00'],
+                colors: ['#687A52'],
                 xaxis: {
                     categories: breakdown.map(b => b.criterion_code),
                     labels: { style: { fontSize: '10px' } }
@@ -951,7 +1018,7 @@ function dashboardHandler() {
                     }));
                     const options = {
                         series: series,
-                        chart: { height: 250, type: 'radar', toolbar: { show: false } },
+                        chart: { height: 250, type: 'radar', toolbar: { show: false }, fontFamily: 'Poppins' },
                         xaxis: { categories: list[0].radar_labels },
                         yaxis: { max: 100, min: 0 }
                     };

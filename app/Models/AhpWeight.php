@@ -17,7 +17,7 @@ class AhpWeight extends Model
     ];
 
     protected $casts = [
-        'weight' => 'decimal:6',
+        'weight' => 'decimal:10',
     ];
 
     public function calculationRun(): BelongsTo

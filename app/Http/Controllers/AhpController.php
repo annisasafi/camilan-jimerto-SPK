@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AhpComparison;
 use App\Models\CalculationRun;
 use App\Models\Criterion;
@@ -46,12 +47,13 @@ class AhpController extends Controller
                 // Determine scale direction for UI (1-9 scale toward left or right)
                 // Clamp val to a safe range to avoid INF/NAN in JS x-data
                 $val = max(1.0 / 9.0, min(9.0, $val > 0 ? $val : 1.0));
-                $direction = ($val >= 1.0) ? 'left' : 'right';
+                $direction = ($val == 1.0) ? 'equal' : (($val > 1.0) ? 'left' : 'right');
                 // Always produce a clean integer 1-9 so x-model matches <select> option values exactly
                 $rawScale = ($val >= 1.0) ? $val : (1.0 / $val);
                 $scaleValue = max(1, min(9, (int) round($rawScale)));
 
                 $pairs[] = [
+                    'index' => count($pairs),
                     'key' => $key,
                     'criterion_1' => $c1,
                     'criterion_2' => $c2,
@@ -61,11 +63,16 @@ class AhpController extends Controller
                 ];
             }
         }
+        $pairMap = collect($pairs)->keyBy('key');
+        $pairState = array_map(fn($pair) => [
+            'direction' => $pair['direction'],
+            'scale' => $pair['scale_value'],
+        ], $pairs);
 
         // Current weights & consistency metrics
         $weights = $run->weights()->with('criterion')->get();
 
-        return view('ahp.index', compact('run', 'runs', 'criteria', 'pairs', 'weights'));
+        return view('ahp.index', compact('run', 'runs', 'criteria', 'pairs', 'pairMap', 'pairState', 'weights'));
     }
 
     /**
@@ -109,6 +116,11 @@ class AhpController extends Controller
         $this->sawService->calculateAndSave($run);
 
         $cr = $ahpResult['consistency_ratio'];
+        ActivityLog::record('ahp_updated', "Bobot AHP periode '{$run->title}' diperbarui (CR = " . number_format($cr, 4) . ').', [
+            'run_id' => $run->id,
+            'consistency_ratio' => round($cr, 4),
+            'is_consistent' => $ahpResult['is_consistent'],
+        ]);
         if ($ahpResult['is_consistent']) {
             $msg = "Kuesioner perbandingan AHP berhasil disimpan! Status Konsisten (CR = " . number_format($cr, 4) . " <= 0.10). Bobot prioritas kriteria dan peringkat SAW telah diperbarui.";
             return redirect()->route('ahp.index', ['run_id' => $run->id])->with('success', $msg);

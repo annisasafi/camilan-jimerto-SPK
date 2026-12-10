@@ -13,6 +13,7 @@ use App\Models\SalesTransaction;
 use App\Models\User;
 use App\Services\AhpService;
 use App\Services\SalesRecapSyncService;
+use App\Services\SawService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -295,18 +296,18 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 7. Seed AHP Comparisons & Weights
-        // Default target weights: C1=0.30, C2=0.20, C3=0.20, C4=0.15, C5=0.15
+        // Pairwise comparisons from the workbook's "perhitungan AHP" sheet.
         $pairwiseMap = [
-            "{$criteria['C1']->id}_{$criteria['C2']->id}" => 1.5,
-            "{$criteria['C1']->id}_{$criteria['C3']->id}" => 1.5,
-            "{$criteria['C1']->id}_{$criteria['C4']->id}" => 2.0,
-            "{$criteria['C1']->id}_{$criteria['C5']->id}" => 2.0,
-            "{$criteria['C2']->id}_{$criteria['C3']->id}" => 1.0,
-            "{$criteria['C2']->id}_{$criteria['C4']->id}" => 1.3333,
-            "{$criteria['C2']->id}_{$criteria['C5']->id}" => 1.3333,
-            "{$criteria['C3']->id}_{$criteria['C4']->id}" => 1.3333,
-            "{$criteria['C3']->id}_{$criteria['C5']->id}" => 1.3333,
-            "{$criteria['C4']->id}_{$criteria['C5']->id}" => 1.0,
+            "{$criteria['C1']->id}_{$criteria['C2']->id}" => 0.5,
+            "{$criteria['C1']->id}_{$criteria['C3']->id}" => 4.0,
+            "{$criteria['C1']->id}_{$criteria['C4']->id}" => 3.0,
+            "{$criteria['C1']->id}_{$criteria['C5']->id}" => 5.0,
+            "{$criteria['C2']->id}_{$criteria['C3']->id}" => 2.0,
+            "{$criteria['C2']->id}_{$criteria['C4']->id}" => 2.0,
+            "{$criteria['C2']->id}_{$criteria['C5']->id}" => 3.0,
+            "{$criteria['C3']->id}_{$criteria['C4']->id}" => 0.5,
+            "{$criteria['C3']->id}_{$criteria['C5']->id}" => 2.0,
+            "{$criteria['C4']->id}_{$criteria['C5']->id}" => 3.0,
         ];
 
         $ahpService = app(AhpService::class);
@@ -314,45 +315,43 @@ class DatabaseSeeder extends Seeder
         $ahpService->saveCalculation($run, $pairwiseMap, $criteriaColl);
         $ahpService->saveCalculation($runNov, $pairwiseMap, $criteriaColl);
 
-        // 8. Seed Operational Assessments C2, C3, C4, C5 for 30 products
-        // Operational profiles reflect Madura snack manufacturing characteristics
-        $operationalData = [
-            'A1'  => ['C2' => 4, 'C3' => 4, 'C4' => 45, 'C5' => 3500],  // Rambak
-            'A2'  => ['C2' => 4, 'C3' => 3, 'C4' => 60, 'C5' => 4000],  // Blinjo
-            'A3'  => ['C2' => 3, 'C3' => 3, 'C4' => 75, 'C5' => 6000],  // Rungterung
-            'A4'  => ['C2' => 5, 'C3' => 5, 'C4' => 35, 'C5' => 4500],  // Rengginang
-            'A5'  => ['C2' => 4, 'C3' => 4, 'C4' => 50, 'C5' => 3000],  // Keripik Tette Teri
-            'A6'  => ['C2' => 4, 'C3' => 4, 'C4' => 45, 'C5' => 3000],  // Tales
-            'A7'  => ['C2' => 5, 'C3' => 4, 'C4' => 40, 'C5' => 4000],  // Keripik Singkong Rasa
-            'A8'  => ['C2' => 5, 'C3' => 4, 'C4' => 45, 'C5' => 3500],  // Keripik Pisang
-            'A9'  => ['C2' => 2, 'C3' => 3, 'C4' => 90, 'C5' => 7000],  // Kacang Lorjuk
-            'A10' => ['C2' => 3, 'C3' => 3, 'C4' => 80, 'C5' => 5000],  // Sambal Goreng Teri
-            'A11' => ['C2' => 4, 'C3' => 4, 'C4' => 50, 'C5' => 4000],  // Otok Pedas Manis
-            'A12' => ['C2' => 4, 'C3' => 3, 'C4' => 70, 'C5' => 4500],  // Usus Ayam
-            'A13' => ['C2' => 5, 'C3' => 4, 'C4' => 45, 'C5' => 3000],  // Tempe Bergizi
-            'A14' => ['C2' => 3, 'C3' => 3, 'C4' => 65, 'C5' => 4500],  // Sus Kering
-            'A15' => ['C2' => 3, 'C3' => 3, 'C4' => 60, 'C5' => 4000],  // Plintiran Coklat
-            'A16' => ['C2' => 4, 'C3' => 4, 'C4' => 40, 'C5' => 3500],  // Keripik Kentang
-            'A17' => ['C2' => 4, 'C3' => 4, 'C4' => 50, 'C5' => 4000],  // Amplang Tengiri
-            'A18' => ['C2' => 3, 'C3' => 3, 'C4' => 65, 'C5' => 5000],  // Sus Coklat
-            'A19' => ['C2' => 5, 'C3' => 5, 'C4' => 30, 'C5' => 2500],  // Markoni Balado
-            'A19' => ['C2' => 5, 'C3' => 5, 'C4' => 30, 'C5' => 2500],  // Markoni Balado
-            'A20' => ['C2' => 4, 'C3' => 4, 'C4' => 40, 'C5' => 3000],  // Basreng Balado
-            'A21' => ['C2' => 3, 'C3' => 2, 'C4' => 75, 'C5' => 3500],  // Wafer Roll
-            'A22' => ['C2' => 4, 'C3' => 4, 'C4' => 40, 'C5' => 3500],  // Kedelai
-            'A23' => ['C2' => 4, 'C3' => 4, 'C4' => 50, 'C5' => 4000],  // Bidaran
-            'A24' => ['C2' => 4, 'C3' => 4, 'C4' => 45, 'C5' => 4000],  // Marning Pedas Manis
-            'A25' => ['C2' => 3, 'C3' => 3, 'C4' => 60, 'C5' => 4500],  // Keripik Tette Udang
-            'A26' => ['C2' => 4, 'C3' => 4, 'C4' => 45, 'C5' => 3000],  // Tela Ungu
-            'A27' => ['C2' => 3, 'C3' => 2, 'C4' => 85, 'C5' => 4500],  // Gaddung
-            'A28' => ['C2' => 4, 'C3' => 4, 'C4' => 45, 'C5' => 3000],  // Keripik Pedas
-            'A29' => ['C2' => 4, 'C3' => 3, 'C4' => 55, 'C5' => 3000],  // Keripik Tahu
-            'A30' => ['C2' => 4, 'C3' => 4, 'C4' => 50, 'C5' => 4000],  // Keciput
+        // 8. Workbook decision matrix: C1 demand, C2-C3 benefit scales, C4 cost, C5 profit.
+        $decisionMatrixData = [
+            'A1'  => ['C1' => 30,  'C2' => 5, 'C3' => 5, 'C4' => 30, 'C5' => 4000],
+            'A2'  => ['C1' => 20,  'C2' => 5, 'C3' => 3, 'C4' => 20, 'C5' => 3500],
+            'A3'  => ['C1' => 25,  'C2' => 1, 'C3' => 4, 'C4' => 30, 'C5' => 4500],
+            'A4'  => ['C1' => 50,  'C2' => 5, 'C3' => 2, 'C4' => 60, 'C5' => 4000],
+            'A5'  => ['C1' => 10,  'C2' => 5, 'C3' => 5, 'C4' => 10, 'C5' => 4500],
+            'A6'  => ['C1' => 30,  'C2' => 4, 'C3' => 5, 'C4' => 30, 'C5' => 3500],
+            'A7'  => ['C1' => 50,  'C2' => 4, 'C3' => 5, 'C4' => 60, 'C5' => 3000],
+            'A8'  => ['C1' => 15,  'C2' => 5, 'C3' => 5, 'C4' => 20, 'C5' => 3500],
+            'A9'  => ['C1' => 10,  'C2' => 4, 'C3' => 4, 'C4' => 30, 'C5' => 5000],
+            'A10' => ['C1' => 10,  'C2' => 3, 'C3' => 3, 'C4' => 40, 'C5' => 5500],
+            'A11' => ['C1' => 152, 'C2' => 5, 'C3' => 4, 'C4' => 30, 'C5' => 5000],
+            'A12' => ['C1' => 153, 'C2' => 4, 'C3' => 3, 'C4' => 45, 'C5' => 5500],
+            'A13' => ['C1' => 212, 'C2' => 5, 'C3' => 5, 'C4' => 30, 'C5' => 4500],
+            'A14' => ['C1' => 50,  'C2' => 5, 'C3' => 3, 'C4' => 60, 'C5' => 5000],
+            'A15' => ['C1' => 41,  'C2' => 5, 'C3' => 4, 'C4' => 40, 'C5' => 5500],
+            'A16' => ['C1' => 151, 'C2' => 4, 'C3' => 4, 'C4' => 45, 'C5' => 4500],
+            'A17' => ['C1' => 223, 'C2' => 3, 'C3' => 3, 'C4' => 60, 'C5' => 6000],
+            'A18' => ['C1' => 94,  'C2' => 5, 'C3' => 3, 'C4' => 50, 'C5' => 6000],
+            'A19' => ['C1' => 149, 'C2' => 5, 'C3' => 5, 'C4' => 20, 'C5' => 4000],
+            'A20' => ['C1' => 60,  'C2' => 5, 'C3' => 5, 'C4' => 20, 'C5' => 4500],
+            'A21' => ['C1' => 40,  'C2' => 4, 'C3' => 3, 'C4' => 40, 'C5' => 5000],
+            'A22' => ['C1' => 41,  'C2' => 5, 'C3' => 4, 'C4' => 30, 'C5' => 4000],
+            'A23' => ['C1' => 121, 'C2' => 5, 'C3' => 3, 'C4' => 45, 'C5' => 5500],
+            'A24' => ['C1' => 89,  'C2' => 5, 'C3' => 4, 'C4' => 15, 'C5' => 4500],
+            'A25' => ['C1' => 50,  'C2' => 3, 'C3' => 4, 'C4' => 40, 'C5' => 5000],
+            'A26' => ['C1' => 25,  'C2' => 4, 'C3' => 4, 'C4' => 35, 'C5' => 4000],
+            'A27' => ['C1' => 71,  'C2' => 2, 'C3' => 2, 'C4' => 60, 'C5' => 5000],
+            'A28' => ['C1' => 102, 'C2' => 5, 'C3' => 5, 'C4' => 25, 'C5' => 4500],
+            'A29' => ['C1' => 39,  'C2' => 4, 'C3' => 4, 'C4' => 35, 'C5' => 5000],
+            'A30' => ['C1' => 75,  'C2' => 5, 'C3' => 3, 'C4' => 45, 'C5' => 5500],
         ];
 
         foreach ([$run, $runNov] as $activeRun) {
             foreach ($products as $code => $prod) {
-                foreach (['C2', 'C3', 'C4', 'C5'] as $cCode) {
+                foreach (['C1', 'C2', 'C3', 'C4', 'C5'] as $cCode) {
                     ProductAssessment::updateOrCreate(
                         [
                             'calculation_run_id' => $activeRun->id,
@@ -360,14 +359,13 @@ class DatabaseSeeder extends Seeder
                             'criterion_id' => $criteria[$cCode]->id,
                         ],
                         [
-                            'raw_value' => $operationalData[$code][$cCode] ?? 3,
+                            'raw_value' => $decisionMatrixData[$code][$cCode],
                         ]
                     );
                 }
             }
 
-            // 9. Synchronize C1 from monthly_sales_recaps and recalculate SAW
-            $syncService->syncRecapToAssessments($activeRun);
+            app(SawService::class)->calculateAndSave($activeRun);
         }
     }
 

@@ -86,7 +86,7 @@ class AhpService
         $sumWeights = array_sum($weights);
         if ($sumWeights > 0) {
             foreach ($weights as $idI => $w) {
-                $weights[$idI] = round($w / $sumWeights, 6);
+                $weights[$idI] = $w / $sumWeights;
             }
         }
 

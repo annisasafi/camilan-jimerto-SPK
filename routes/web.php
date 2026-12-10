@@ -6,8 +6,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalculationRunController;
 use App\Http\Controllers\CriterionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SalesRecapController;
+use App\Http\Controllers\SimulationScenarioController;
 use Illuminate\Support\Facades\Route;
 
 // Guest Authentication Routes
@@ -16,19 +18,24 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// Quick Login switcher (handy for testing & demo)
-Route::get('/quick-login/{role}', [AuthController::class, 'quickLogin'])->name('quick-login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Authenticated Routes (Both Admin and Pemilik UMKM)
 Route::middleware('auth')->group(function () {
+    Route::post('/switch-role/{role}', [AuthController::class, 'switchRole'])
+        ->whereIn('role', ['admin', 'pemilik_umkm'])
+        ->name('role.switch');
+
     Route::get('/', [DashboardController::class, 'index']);
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
 
     // Interactive AJAX Drill-down & What-If Simulator APIs
     Route::get('/api/drilldown/{productId}', [DashboardController::class, 'drilldown'])->name('api.drilldown');
     Route::get('/api/criterion-drilldown/{criterionId}', [DashboardController::class, 'criterionDrilldown'])->name('api.criterion-drilldown');
     Route::post('/api/simulate', [DashboardController::class, 'simulate'])->name('api.simulate');
+    Route::post('/simulations/scenarios', [SimulationScenarioController::class, 'store'])->name('simulations.scenarios.store');
+    Route::post('/simulations/scenarios/{id}/apply', [SimulationScenarioController::class, 'apply'])->name('simulations.scenarios.apply');
 
     // AHP Pairwise Comparison & Weights (Owner & Admin)
     Route::get('/ahp', [AhpController::class, 'index'])->name('ahp.index');

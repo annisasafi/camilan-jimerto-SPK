@@ -52,5 +52,57 @@ class CsvImportTest extends TestCase
             'month' => 10,
             'total_units_sold' => 250,
         ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'event_type' => 'csv_import',
+            'description' => 'Berhasil mengimpor 2 baris rekap penjualan.',
+            'user_id' => $admin->id,
+        ]);
+    }
+
+    public function test_can_import_csv_with_manual_column_mapping()
+    {
+        $admin = User::where('role', 'admin')->first();
+        $product = Product::where('code', 'A3')->first();
+        $csvContent = "\"ID, kode, produk, unik, satu, dua, tiga\";Periode Tahun;Periode Bulan;Volume;Omzet;Keterangan\n" .
+            "A3;2025;11;345;1200000;Pemetaan manual\n";
+
+        $file = UploadedFile::fake()->createWithContent('rekap_mapping.csv', $csvContent);
+
+        $response = $this->actingAs($admin)->post(route('sales-recaps.import'), [
+            'csv_file' => $file,
+            'target_year' => 2026,
+            'target_month' => 10,
+            'column_map' => [
+                'code' => 0,
+                'name' => '',
+                'year' => 1,
+                'month' => 2,
+                'units' => 3,
+                'revenue' => 4,
+                'notes' => 5,
+            ],
+        ]);
+
+        $response->assertRedirect(route('sales-recaps.index', ['year' => 2026, 'month' => 10]));
+        $this->assertDatabaseHas('monthly_sales_recaps', [
+            'product_id' => $product->id,
+            'year' => 2025,
+            'month' => 11,
+            'total_units_sold' => 345,
+            'total_revenue' => 1200000,
+            'notes' => 'Pemetaan manual',
+        ]);
+    }
+
+    public function test_sales_recap_page_renders_csv_preview_and_mapping_wizard()
+    {
+        $admin = User::where('role', 'admin')->first();
+
+        $response = $this->actingAs($admin)->get(route('sales-recaps.index', ['import' => 1]));
+
+        $response->assertOk()
+            ->assertSee('Pemetaan kolom')
+            ->assertSee('Pratinjau')
+            ->assertSee('Langkah 3: Konfirmasi');
     }
 }

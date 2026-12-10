@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,10 @@ class ProductController extends Controller
         ]);
 
         $product->update($validated);
+        ActivityLog::record('product_updated', "Data produk {$product->code} diperbarui.", [
+            'product_id' => $product->id,
+            'is_active' => $product->is_active,
+        ]);
         return back()->with('success', "Data produk {$product->code} berhasil diperbarui.");
     }
 }

@@ -1,55 +1,19 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-[#fff7e8]">
+<html lang="id" class="h-full bg-white">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SPK Penentuan Prioritas Produksi') - UMKM Camilan Jimerto</title>
 
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS (CDN with Plugins) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#fff8e8',
-                            100: '#F7DD7D',
-                            200: '#f3cf69',
-                            300: '#ffc16d',
-                            400: '#FF9D50',
-                            500: '#FF9A00',
-                            600: '#c96b00',
-                            700: '#8a4a00',
-                            800: '#663900',
-                            900: '#4D2A00',
-                        },
-                        amber: {
-                            50: '#fff8e8',
-                            100: '#F7DD7D',
-                            200: '#f3cf69',
-                            300: '#ffc16d',
-                            400: '#FF9D50',
-                            500: '#FF9A00',
-                            600: '#c96b00',
-                            700: '#8a4a00',
-                            800: '#663900',
-                            900: '#4D2A00',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="{{ asset('js/camilan-palette.js') }}"></script>
 
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
@@ -60,76 +24,28 @@
     <style>
         [x-cloak] { display: none !important; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #fff8e8; }
-        ::-webkit-scrollbar-thumb { background: #F7DD7D; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #FF9D50; }
-        body { background-color: #fff7e8; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C7653B; }
+        body { background-color: #fff; }
     </style>
     @stack('styles')
 </head>
 <body class="h-full text-slate-800 antialiased font-sans flex flex-col" x-data="{ sidebarOpen: false }">
 
     <div class="min-h-full flex flex-col">
-        <!-- Top Navigation Bar -->
-        <header class="bg-brand-900 border-b border-brand-800 sticky top-0 z-30 shadow-md text-white">
-            <div class="px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-16">
-                    <!-- Mobile hamburger & Brand -->
-                    <div class="flex items-center gap-3">
-                        <button @click="sidebarOpen = !sidebarOpen" class="md:hidden p-2 rounded-lg text-brand-100 hover:text-white hover:bg-white/10">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                        </button>
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-100 to-amber-500 flex items-center justify-center text-brand-900 font-bold text-xl shadow-md">
-                                CJ
-                            </div>
-                            <div>
-                                <span class="font-extrabold text-white tracking-tight text-lg block leading-tight">Camilan Jimerto</span>
-                                <span class="text-xs font-semibold text-brand-100 tracking-wider uppercase block">SPK AHP + SAW Penentuan Prioritas Produksi</span>
-                            </div>
-                        </a>
-                    </div>
-
-                    <!-- Right Controls: Role Badge, Quick Switcher, User Menu -->
-                    <div class="flex items-center gap-3">
-                        <!-- Quick Role Switcher for Demo / Testing Convenience -->
-                        <div class="hidden sm:flex items-center bg-white/10 p-1 rounded-xl text-xs font-medium">
-                            <span class="px-2 text-brand-100">Mode:</span>
-                            <a href="{{ route('quick-login', 'admin') }}" class="px-2.5 py-1 rounded-lg transition {{ Auth::user()->role === 'admin' ? 'bg-brand-100 text-brand-900 font-bold shadow-xs' : 'text-white/80 hover:text-white' }}">
-                                Admin
-                            </a>
-                            <a href="{{ route('quick-login', 'pemilik_umkm') }}" class="px-2.5 py-1 rounded-lg transition {{ Auth::user()->role === 'pemilik_umkm' ? 'bg-brand-100 text-brand-900 font-bold shadow-xs' : 'text-white/80 hover:text-white' }}">
-                                Pemilik UMKM
-                            </a>
-                        </div>
-
-                        <!-- User Profile Pill -->
-                        <div class="flex items-center gap-2 pl-2 border-l border-white/20">
-                            <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-900 font-bold text-sm">
-                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                            </div>
-                            <div class="hidden md:block text-left">
-                                <div class="text-xs font-semibold text-white leading-none">{{ Auth::user()->name }}</div>
-                                <div class="text-[10px] uppercase font-bold tracking-wider text-brand-100 mt-0.5">
-                                    {{ Auth::user()->role === 'admin' ? 'Administrator' : 'Pemilik UMKM' }}
-                                </div>
-                            </div>
-                            <form action="{{ route('logout') }}" method="POST" class="inline">
-                                @csrf
-                                <button type="submit" title="Keluar" class="p-1.5 text-brand-100 hover:text-white rounded-lg hover:bg-white/10 transition ml-1">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-
         <div class="flex-1 flex overflow-hidden">
             <!-- Sidebar Navigation -->
-            <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 pt-20 md:pt-0 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto shrink-0 flex flex-col justify-between">
+            <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:inset-auto shrink-0 flex flex-col justify-between">
                 <div class="p-4 space-y-6 overflow-y-auto">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 border-b border-slate-100 pb-4">
+                        <img src="{{ asset('images/camilan-jimerto-logo.png') }}" alt="Logo Camilan Jimerto" class="h-12 w-[72px] rounded-lg border border-slate-100 bg-white object-contain p-1">
+                        <span class="min-w-0">
+                            <span class="block text-xs font-extrabold leading-tight text-slate-900">Camilan Jimerto</span>
+                            <span class="mt-1 block text-[9px] font-semibold uppercase leading-tight tracking-wide text-slate-500">SPK AHP + SAW</span>
+                        </span>
+                    </a>
+
                     <!-- Navigation Links -->
                     <div class="space-y-1">
                         <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</div>
@@ -140,7 +56,10 @@
                         <a href="{{ route('sales-recaps.transactions') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('sales-recaps.transactions') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                             Data Transaksi Nota
-                            <span class="ml-auto text-[10px] bg-slate-200 text-slate-700 font-bold px-1.5 py-0.5 rounded-full">426</span>
+                        </a>
+                        <a href="{{ route('history.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('history.*') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Riwayat Aktivitas
                         </a>
                         <a href="{{ route('ahp.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('ahp.*') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -158,6 +77,10 @@
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                 Rekap Penjualan Bulanan
                                 <span class="ml-auto w-2 h-2 rounded-full bg-emerald-500"></span>
+                            </a>
+                            <a href="{{ route('sales-recaps.index', ['import' => 1]) }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('sales-recaps.index') && request()->boolean('import') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                Import Data CSV
                             </a>
                             <a href="{{ route('assessments.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition {{ request()->routeIs('assessments.*') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-slate-600 hover:bg-slate-100' }}">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -183,11 +106,20 @@
                     </div>
                 </div>
 
-                <!-- Footer Sidebar Info -->
-                <div class="p-4 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 space-y-1">
-                    <div class="font-bold text-slate-700">Camilan Jimerto Pamekasan</div>
-                    <div>Metode: AHP (Bobot) + SAW (Peringkat)</div>
-                    <div class="text-[10px] text-slate-400">© 2026 Jimerto SPK System</div>
+                <div class="border-t border-slate-200 bg-slate-50 p-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-[10px] leading-4 text-slate-500">
+                            <div class="font-bold text-slate-700">Metode AHP + SAW</div>
+                            <div>Prioritas produksi</div>
+                        </div>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" title="Keluar" aria-label="Keluar dari akun" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[10px] font-bold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                Keluar
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </aside>
 
@@ -195,7 +127,60 @@
             <div x-show="sidebarOpen" @click="sidebarOpen = false" x-cloak class="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-xs md:hidden"></div>
 
             <!-- Main Content Area -->
-            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <main class="relative flex-1 overflow-y-auto bg-white p-4 pt-16 sm:p-6 sm:pt-6 lg:p-8">
+                <button @click="sidebarOpen = true" type="button" aria-label="Buka navigasi" class="fixed left-4 top-3 z-30 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-brand-900 shadow-sm md:hidden">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <header class="mb-6 flex flex-col gap-3 rounded-xl border-2 border-brand-300 bg-white p-3 shadow-sm sm:p-4 xl:flex-row xl:items-center xl:justify-between">
+                    @if(isset($runs, $currentRun))
+                        <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                            <form method="GET" action="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2 sm:flex-1 xl:flex-none">
+                                <label for="dashboard-run" class="shrink-0 text-xs font-extrabold uppercase text-slate-700">Periode:</label>
+                                <select id="dashboard-run" name="run_id" onchange="this.form.submit()" class="min-w-0 flex-1 rounded-xl border-2 border-brand-300 bg-brand-100 px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:ring-2 focus:ring-brand-600 sm:max-w-[520px]">
+                                    @foreach($runs as $r)
+                                        <option value="{{ $r->id }}" {{ $r->id == $currentRun->id ? 'selected' : '' }}>
+                                            {{ $r->title }} ({{ $r->start_period }} s.d. {{ $r->end_period }}) {{ $r->is_active_dashboard ? '★' : '' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </form>
+                            <div class="text-[11px] font-medium text-slate-600 sm:border-l-2 sm:border-slate-300 sm:pl-3">
+                                Sinkronisasi: <span class="font-bold text-slate-800">{{ $currentRun->updated_at->diffForHumans() }}</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                        <div class="flex items-center gap-2 rounded-xl border-2 border-brand-300 bg-brand-100 p-2">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-extrabold text-white" aria-hidden="true">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block max-w-[180px] truncate text-xs font-extrabold text-slate-900">{{ Auth::user()->name }}</span>
+                                <span class="mt-0.5 block text-[10px] font-bold text-slate-700">{{ Auth::user()->role === 'admin' ? 'Admin' : 'Pemilik UMKM' }}</span>
+                            </span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="text-[9px] font-extrabold uppercase tracking-wide text-slate-600">Ganti role · perlu login ulang</div>
+                            <div class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-300 bg-slate-100 p-1" role="group" aria-label="Pilih role, perpindahan memerlukan login ulang">
+                                @if(Auth::user()->role === 'admin')
+                                    <button type="button" disabled aria-current="true" class="cursor-not-allowed rounded-lg border-2 border-brand-800 bg-brand-700 px-3 py-1.5 text-[10px] font-extrabold text-white">Admin · Aktif</button>
+                                    <form action="{{ route('role.switch', 'pemilik_umkm') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="rounded-lg border-2 border-transparent bg-white px-3 py-1.5 text-[10px] font-bold text-slate-700 transition hover:border-brand-500 hover:bg-brand-200">Pemilik UMKM</button>
+                                    </form>
+                                @else
+                                    <form action="{{ route('role.switch', 'admin') }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="rounded-lg border-2 border-transparent bg-white px-3 py-1.5 text-[10px] font-bold text-slate-700 transition hover:border-brand-500 hover:bg-brand-200">Admin</button>
+                                    </form>
+                                    <button type="button" disabled aria-current="true" class="cursor-not-allowed rounded-lg border-2 border-brand-800 bg-brand-700 px-3 py-1.5 text-[10px] font-extrabold text-white">Pemilik · Aktif</button>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </header>
                 <!-- Flash Messages -->
                 @if(session('success'))
                     <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3 shadow-xs" x-data="{ show: true }" x-show="show">
@@ -218,6 +203,17 @@
                         <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <div class="flex-1 text-sm font-medium">{{ session('error') }}</div>
                         <button @click="show = false" class="text-rose-500 hover:text-rose-700">&times;</button>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="mb-6 rounded-xl border-2 border-rose-400 bg-rose-100 p-4 text-rose-950 shadow-xs" role="alert" aria-live="assertive">
+                        <p class="text-sm font-extrabold">Periksa kembali data yang dimasukkan:</p>
+                        <ul class="mt-2 list-inside list-disc space-y-1 text-xs font-semibold">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
 

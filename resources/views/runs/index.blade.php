@@ -6,7 +6,7 @@
 <div class="space-y-6" x-data="{ createModal: false }">
 
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-brand-100 p-5 rounded-2xl border-2 border-brand-400 shadow-xs">
         <div>
             <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Kelola Periode Evaluasi SPK</h1>
             <p class="text-xs text-slate-500 mt-1">
@@ -20,7 +20,7 @@
     </div>
 
     <!-- Table of Calculation Runs -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="bg-violet-100 rounded-2xl border-2 border-violet-400 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-700 uppercase font-bold border-b border-slate-200">

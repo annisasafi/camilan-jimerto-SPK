@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\CalculationRun;
 use App\Models\Criterion;
 use App\Services\AhpService;
@@ -77,6 +78,11 @@ class CalculationRunController extends Controller
 
         // Sync sales recap for C1 and compute SAW
         $this->syncService->syncRecapToAssessments($run);
+        ActivityLog::record('calculation_run_created', "Periode evaluasi '{$run->title}' dibuat.", [
+            'run_id' => $run->id,
+            'start_period' => $run->start_period,
+            'end_period' => $run->end_period,
+        ]);
 
         return redirect()->route('runs.index')->with('success', "Periode evaluasi '{$run->title}' berhasil dibuat.");
     }
@@ -89,6 +95,9 @@ class CalculationRunController extends Controller
 
         // Re-sync to ensure dashboard has the latest data
         $this->syncService->syncRecapToAssessments($run);
+        ActivityLog::record('calculation_run_activated', "Periode '{$run->title}' diaktifkan sebagai Dashboard Utama.", [
+            'run_id' => $run->id,
+        ]);
 
         return redirect()->route('dashboard', ['run_id' => $run->id])
             ->with('success', "Periode evaluasi '{$run->title}' telah diaktifkan sebagai Dashboard Utama.");
@@ -100,7 +109,10 @@ class CalculationRunController extends Controller
         if ($run->is_active_dashboard) {
             return back()->with('error', 'Tidak dapat menghapus periode yang sedang aktif di Dashboard.');
         }
+        $title = $run->title;
+        $runId = $run->id;
         $run->delete();
+        ActivityLog::record('calculation_run_deleted', "Periode evaluasi '{$title}' dihapus.", ['run_id' => $runId]);
         return back()->with('success', 'Periode evaluasi berhasil dihapus.');
     }
 }

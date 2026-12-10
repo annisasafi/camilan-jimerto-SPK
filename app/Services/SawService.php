@@ -99,15 +99,13 @@ class SawService
                     $r = ($x > 0) ? ($numer / $x) : 0.0;
                 }
 
-                $r = round($r, 6);
-                $c = round($r * $weight, 6);
+                $c = $r * $weight;
 
-                $normalizedMatrix[$pId][$cId] = $r;
-                $weightedMatrix[$pId][$cId] = $c;
+                $normalizedMatrix[$pId][$cId] = round($r, 6);
+                $weightedMatrix[$pId][$cId] = round($c, 6);
                 $vScore += $c;
             }
 
-            $vScore = round($vScore, 6);
             $scores[$pId] = $vScore;
         }
 
@@ -150,13 +148,14 @@ class SawService
                 }
             }
 
-            $narrative = $this->generateNarrative($product, $rank, $tier, $score, $strongestCrit, $weakestCrit);
+            $displayScore = round($score, 6);
+            $narrative = $this->generateNarrative($product, $rank, $tier, $displayScore, $strongestCrit, $weakestCrit);
 
             $rankings[] = [
                 'product_id' => $pId,
                 'product_code' => $product->code,
                 'product_name' => $product->name,
-                'final_score' => $score,
+                'final_score' => $displayScore,
                 'rank' => $rank,
                 'priority_tier' => $tier,
                 'tier_label' => $tierLabel,
@@ -197,7 +196,7 @@ class SawService
                     'product_id' => $item['product_id'],
                 ],
                 [
-                    'final_score' => $item['final_score'],
+                    'final_score' => round($item['final_score'], 6),
                     'rank' => $item['rank'],
                     'priority_tier' => $item['priority_tier'],
                 ]

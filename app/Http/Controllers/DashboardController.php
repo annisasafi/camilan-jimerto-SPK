@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\CalculationRun;
 use App\Models\Criterion;
 use App\Models\MonthlySalesRecap;
 use App\Models\Product;
+use App\Models\ProductAssessment;
+use App\Models\SalesTransaction;
+use App\Models\SimulationScenario;
 use App\Models\SawResult;
 use App\Services\SawService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -36,6 +40,11 @@ class DashboardController extends Controller
         // 2. Fetch Criteria and Weights
         $criteria = Criterion::orderBy('id')->get();
         $weights = $currentRun->weights()->pluck('weight', 'criterion_id')->toArray();
+        $scenarios = SimulationScenario::with('user')
+            ->where('calculation_run_id', $currentRun->id)
+            ->latest()
+            ->limit(5)
+            ->get();
 
         // 3. Fetch SAW Rankings for Current Run
         $sawResults = SawResult::with('product')
@@ -53,8 +62,6 @@ class DashboardController extends Controller
         }
 
         // 4. KPI Calculations
-        $topProduct = $sawResults->first();
-        
         // Total Volume Permintaan Periode Aktif
         [$startYear, $startMonth] = explode('-', $currentRun->start_period);
         [$endYear, $endMonth] = explode('-', $currentRun->end_period);
@@ -63,17 +70,58 @@ class DashboardController extends Controller
 
         $totalDemandUnits = (int) MonthlySalesRecap::whereRaw('(year * 100 + month) BETWEEN ? AND ?', [$startVal, $endVal])
             ->sum('total_units_sold');
+        $totalTransactions = SalesTransaction::whereRaw('(year * 100 + month) BETWEEN ? AND ?', [$startVal, $endVal])
+            ->whereNotNull('invoice_no')
+            ->distinct()
+            ->count('invoice_no');
 
-        // Most influential criterion
-        $mostInfluentialCrit = null;
-        $maxWeight = -1;
-        foreach ($criteria as $crit) {
-            $w = $weights[$crit->id] ?? 0;
-            if ($w > $maxWeight) {
-                $maxWeight = $w;
-                $mostInfluentialCrit = $crit;
-            }
+        $adminOverview = null;
+        if (Auth::user()->isAdmin()) {
+            $activeProductsCount = Product::where('is_active', true)->count();
+            $operationalCriterionIds = $criteria->where('code', '!=', 'C1')->pluck('id');
+            $assessedProductsCount = $operationalCriterionIds->isEmpty()
+                ? 0
+                : ProductAssessment::where('calculation_run_id', $currentRun->id)
+                    ->whereIn('criterion_id', $operationalCriterionIds)
+                    ->groupBy('product_id')
+                    ->havingRaw('COUNT(DISTINCT criterion_id) = ?', [$operationalCriterionIds->count()])
+                    ->get(['product_id'])
+                    ->count();
+            $recapsInPeriodCount = MonthlySalesRecap::whereRaw('(year * 100 + month) BETWEEN ? AND ?', [$startVal, $endVal])->count();
+            $latestImport = ActivityLog::where('event_type', 'csv_import')->latest()->first();
+            $recentActivities = ActivityLog::with('user')->latest()->limit(5)->get();
+            $monthlyTrend = MonthlySalesRecap::query()
+                ->selectRaw('year, month, SUM(total_units_sold) as units')
+                ->groupBy('year', 'month')
+                ->orderByDesc('year')
+                ->orderByDesc('month')
+                ->limit(6)
+                ->get()
+                ->reverse()
+                ->values()
+                ->map(fn($row) => [
+                    'label' => sprintf('%02d/%02d', $row->month, $row->year % 100),
+                    'units' => (int) $row->units,
+                ]);
+
+            $checklist = [
+                ['label' => 'Alternatif produk tersedia', 'detail' => "{$activeProductsCount} produk aktif", 'complete' => $activeProductsCount > 0],
+                ['label' => 'Rekap penjualan terisi', 'detail' => "{$recapsInPeriodCount} baris pada periode ini", 'complete' => $recapsInPeriodCount > 0],
+                ['label' => 'Penilaian operasional lengkap', 'detail' => "{$assessedProductsCount}/{$activeProductsCount} produk", 'complete' => $assessedProductsCount >= $activeProductsCount && $activeProductsCount > 0],
+                ['label' => 'Bobot AHP siap digunakan', 'detail' => $currentRun->is_consistent ? 'Konsisten' : 'Perlu ditinjau', 'complete' => $currentRun->is_consistent && count($weights) === $criteria->count()],
+            ];
+
+            $adminOverview = [
+                'active_products_count' => $activeProductsCount,
+                'assessed_products_count' => $assessedProductsCount,
+                'latest_import_label' => $latestImport?->created_at->diffForHumans() ?? 'Belum ada impor',
+                'checklist' => $checklist,
+                'checklist_percent' => (int) round(collect($checklist)->where('complete', true)->count() / count($checklist) * 100),
+                'recent_activities' => $recentActivities,
+                'monthly_trend' => $monthlyTrend,
+            ];
         }
+        $monthlyTrendChartData = $adminOverview['monthly_trend'] ?? collect();
 
         // Tier counts
         $tierCounts = [
@@ -81,6 +129,30 @@ class DashboardController extends Controller
             'menengah' => $sawResults->where('priority_tier', 'menengah')->count(),
             'rendah' => $sawResults->where('priority_tier', 'rendah')->count(),
         ];
+        $evaluatedProductsCount = $sawResults->count();
+
+        $calculation = $this->sawService->calculate($currentRun);
+        $criteriaById = $criteria->keyBy('id');
+        $rankingHighlights = collect($calculation['rankings'])
+            ->take(8)
+            ->map(function (array $ranking) use ($criteriaById) {
+                $contributions = $ranking['weighted_values'];
+                arsort($contributions, SORT_NUMERIC);
+                $dominantCriterionId = array_key_first($contributions);
+                $dominantCriterion = $dominantCriterionId !== null
+                    ? $criteriaById->get((int) $dominantCriterionId)
+                    : null;
+
+                return [
+                    'product_id' => $ranking['product_id'],
+                    'product_name' => $ranking['product_name'],
+                    'rank' => $ranking['rank'],
+                    'final_score' => $ranking['final_score'],
+                    'priority_tier' => $ranking['priority_tier'],
+                    'tier_label' => $ranking['tier_label'],
+                    'dominant_criterion' => $dominantCriterion?->name ?? 'Belum ada data',
+                ];
+            });
 
         // 5. Build Chart Data
         // Horizontal Bar Chart: 30 Products
@@ -103,11 +175,11 @@ class DashboardController extends Controller
             'criteria',
             'weights',
             'sawResults',
-            'topProduct',
             'totalDemandUnits',
-            'mostInfluentialCrit',
-            'maxWeight',
+            'totalTransactions',
             'tierCounts',
+            'evaluatedProductsCount',
+            'rankingHighlights',
             'chartCategories',
             'chartScores',
             'chartProductIds',
@@ -115,7 +187,10 @@ class DashboardController extends Controller
             'ahpChartLabels',
             'ahpChartValues',
             'ahpChartIds',
-            'assessments'
+            'assessments',
+            'scenarios',
+            'adminOverview',
+            'monthlyTrendChartData'
         ));
     }
 

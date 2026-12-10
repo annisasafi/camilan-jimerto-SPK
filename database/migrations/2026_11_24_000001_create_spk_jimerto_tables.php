@@ -78,7 +78,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('calculation_run_id')->constrained('calculation_runs')->cascadeOnDelete();
             $table->foreignId('criterion_id')->constrained('criteria')->cascadeOnDelete();
-            $table->decimal('weight', 8, 6);
+            $table->decimal('weight', 12, 10);
             $table->timestamps();
 
             $table->unique(['calculation_run_id', 'criterion_id']);

@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     <!-- Header & Statistics -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-brand-100 p-5 rounded-2xl border-2 border-brand-400 shadow-xs">
         <div>
             <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Audit & Data Transaksi Nota</h1>
             <p class="text-xs text-slate-500 mt-1">
@@ -27,7 +27,7 @@
     </div>
 
     <!-- Filter Form -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="bg-sky-100 p-4 rounded-2xl border-2 border-sky-400 shadow-xs">
         <form method="GET" action="{{ route('sales-recaps.transactions') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cari Kata Kunci:</label>
@@ -67,7 +67,7 @@
     </div>
 
     <!-- Transactions Table -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="bg-emerald-100 rounded-2xl border-2 border-emerald-400 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-50 text-slate-700 uppercase font-bold border-b border-slate-200">

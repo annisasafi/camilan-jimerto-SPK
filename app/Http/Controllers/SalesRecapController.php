@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\CalculationRun;
 use App\Models\MonthlySalesRecap;
 use App\Models\Product;
@@ -50,6 +51,11 @@ class SalesRecapController extends Controller
         $totalRevenueMonth = $recaps->sum('total_revenue');
 
         $activeRun = CalculationRun::where('is_active_dashboard', true)->first();
+        $importHistory = ActivityLog::with('user')
+            ->where('event_type', 'csv_import')
+            ->latest()
+            ->limit(5)
+            ->get();
 
         return view('sales-recaps.index', compact(
             'products',
@@ -59,7 +65,8 @@ class SalesRecapController extends Controller
             'availablePeriods',
             'totalUnitsMonth',
             'totalRevenueMonth',
-            'activeRun'
+            'activeRun',
+            'importHistory'
         ));
     }
 
@@ -100,6 +107,10 @@ class SalesRecapController extends Controller
                 );
             }
         });
+        ActivityLog::record('sales_recap_saved', "Rekap penjualan {$year}-" . sprintf('%02d', $month) . " diperbarui.", [
+            'products' => count($validated['items']),
+            'action' => $validated['action'],
+        ]);
 
         // If requested "Simpan & Perbarui Dashboard", sync to active run
         if ($validated['action'] === 'save_and_sync') {
@@ -220,6 +231,8 @@ class SalesRecapController extends Controller
             'sync_dashboard' => 'nullable',
             'target_year' => 'nullable|integer',
             'target_month' => 'nullable|integer|between:1,12',
+            'column_map' => 'sometimes|array',
+            'column_map.*' => 'nullable|integer|min:0|max:100',
         ]);
 
         $file = $request->file('csv_file');
@@ -238,7 +251,7 @@ class SalesRecapController extends Controller
             fclose($fTest);
         }
 
-        $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',')) ? ';' : ',';
+        $delimiter = $this->detectDelimiter($firstLine);
 
         $handle = fopen($filePath, 'r');
         $header = fgetcsv($handle, 0, $delimiter);
@@ -302,10 +315,28 @@ class SalesRecapController extends Controller
             }
         }
 
+        foreach (array_keys($colMap) as $field) {
+            $mappedIndex = $request->input("column_map.{$field}");
+            if ($mappedIndex === null || $mappedIndex === '') {
+                if ($request->has("column_map.{$field}")) {
+                    $colMap[$field] = null;
+                }
+                continue;
+            }
+
+            if (!array_key_exists((int) $mappedIndex, $header)) {
+                fclose($handle);
+                return back()->with('error', 'Pemetaan kolom CSV tidak valid. Pilih kolom yang tersedia pada berkas.');
+            }
+
+            $colMap[$field] = (int) $mappedIndex;
+        }
+
         $productsByCode = Product::all()->keyBy(fn($p) => strtoupper(trim($p->code)));
         $productsByName = Product::all()->keyBy(fn($p) => strtolower(trim($p->name)));
 
         $imported = 0;
+        $importedPeriods = [];
         $defaultYear = (int) $request->input('target_year', 2026);
         $defaultMonth = (int) $request->input('target_month', 10);
 
@@ -360,12 +391,21 @@ class SalesRecapController extends Controller
                 ]
             );
             $imported++;
+            $importedPeriods[sprintf('%04d-%02d', $year ?: $defaultYear, $month ?: $defaultMonth)] = true;
         }
         fclose($handle);
 
         if ($imported === 0) {
             return back()->with('error', 'Tidak ada data produk yang berhasil diimpor. Pastikan kolom kode_produk (A1 - A30) atau nama_produk sesuai.');
         }
+
+        $periods = array_keys($importedPeriods);
+        sort($periods);
+        ActivityLog::record('csv_import', "Berhasil mengimpor {$imported} baris rekap penjualan.", [
+            'imported_rows' => $imported,
+            'periods' => $periods,
+            'synced_dashboard' => $request->filled('sync_dashboard'),
+        ]);
 
         // Auto sync if requested
         if ($request->filled('sync_dashboard')) {
@@ -379,6 +419,26 @@ class SalesRecapController extends Controller
 
         return redirect()->route('sales-recaps.index', ['year' => $defaultYear, 'month' => $defaultMonth])
             ->with('success', "Berhasil mengimpor {$imported} data rekap penjualan produk.");
+    }
+
+    private function detectDelimiter(string $line): string
+    {
+        $counts = [',' => 0, ';' => 0];
+        $quoted = false;
+        $length = strlen($line);
+
+        for ($index = 0; $index < $length; $index++) {
+            $character = $line[$index];
+            if ($character === '"' && $quoted && ($line[$index + 1] ?? null) === '"') {
+                $index++;
+            } elseif ($character === '"') {
+                $quoted = ! $quoted;
+            } elseif (! $quoted && isset($counts[$character])) {
+                $counts[$character]++;
+            }
+        }
+
+        return $counts[';'] > $counts[','] ? ';' : ',';
     }
 }
 

@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     <!-- Header & Period Filter -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-brand-100 p-5 rounded-2xl border-2 border-brand-400 shadow-xs">
         <div>
             <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Penilaian Operasional Produk</h1>
             <p class="text-xs text-slate-500 mt-1">
@@ -29,7 +29,7 @@
     </div>
 
     <!-- Important Notice Regarding C1 -->
-    <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-3">
+    <div class="p-4 rounded-xl bg-blue-100 border-2 border-blue-400 text-xs text-blue-900 flex items-start gap-3">
         <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <div>
             <span class="font-bold">Otomatisasi Kriteria C1 (Tingkat Permintaan):</span>
@@ -41,7 +41,7 @@
     <form action="{{ route('assessments.update', $run->id) }}" method="POST" class="space-y-4">
         @csrf
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div class="bg-sky-100 p-5 rounded-2xl border-2 border-sky-400 shadow-xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                     <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Matriks Penilaian Operasional 30 Produk</h2>
@@ -60,7 +60,7 @@
                         <tr>
                             <th class="p-3 w-16">Kode</th>
                             <th class="p-3 w-60">Nama Produk Alternatif</th>
-                            <th class="p-3 text-center bg-blue-50/50 w-36">
+                            <th class="p-3 text-center bg-blue-100 w-36">
                                 C1 (Permintaan)
                                 <span class="block text-[10px] text-slate-400 font-normal">Otomatis Rekap</span>
                             </th>
@@ -100,7 +100,7 @@
                                 <td class="p-3 font-bold text-slate-900">
                                     {{ $prod->name }}
                                 </td>
-                                <td class="p-3 text-center font-mono font-bold text-blue-700 bg-blue-50/20">
+                                <td class="p-3 text-center font-mono font-bold text-blue-800 bg-blue-100">
                                     {{ number_format($rawC1, 0, ',', '.') }} unit
                                 </td>
                                 <td class="p-3 text-center">

@@ -6,7 +6,7 @@
 <div class="space-y-6">
 
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-brand-100 p-5 rounded-2xl border-2 border-brand-400 shadow-xs">
         <div>
             <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Master Data 5 Kriteria Penilaian</h1>
             <p class="text-xs text-slate-500 mt-1">
@@ -21,7 +21,7 @@
     <!-- Criteria Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach($criteria as $c)
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between space-y-3"
+            <div class="bg-amber-100 p-5 rounded-2xl border-2 border-amber-400 shadow-xs flex flex-col justify-between space-y-3"
                 x-data="{ editing: false, name: '{{ $c->name }}', type: '{{ $c->attribute_type }}', unit: '{{ $c->unit_or_scale }}', desc: '{{ $c->description }}' }">
                 <div>
                     <div class="flex items-center justify-between mb-2">

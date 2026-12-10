@@ -7,7 +7,7 @@
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
 [![Alpine.js](https://img.shields.io/badge/Alpine.js-8BC0D0?style=for-the-badge&logo=alpinedotjs&logoColor=black)](https://alpinejs.dev)
 [![ApexCharts](https://img.shields.io/badge/ApexCharts-00E396?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://apexcharts.com)
-[![Tests](https://img.shields.io/badge/Tests-Passing%20(46%20Assertions)-success?style=for-the-badge)](tests/Feature/)
+[![Tests](https://img.shields.io/badge/Tests-Passing%20(131%20Assertions)-success?style=for-the-badge)](tests/Feature/)
 
 ---
 
@@ -22,17 +22,19 @@ Aplikasi ini dikembangkan untuk memecahkan permasalahan alokasi kapasitas produk
    - **Prioritas Rendah (Peringkat 21–30):** Perputaran lambat atau kompleksitas tinggi, produksi terjadwal minimum.
 3. **Sinkronisasi Dinamis Kriteria $C_1$ (Volume Penjualan):** Nilai mentah $C_1$ terhubung langsung dengan rekap bulanan & transaksi historis. Perubahan rekap otomatis memicu perhitungan ulang normalisasi dan perankingan SAW.
 
+Bobot AHP dihitung dengan menormalisasi setiap kolom matriks perbandingan lalu mengambil rata-rata setiap baris. SAW menggunakan $x/max(x)$ untuk kriteria *benefit*, $min(x)/x$ untuk *cost*, dan menjumlahkan hasil normalisasi berbobot tanpa pembulatan antara; skor ditampilkan dan disimpan hingga 6 angka desimal.
+
 ---
 
 ## Kriteria Keputusan (C1 – C5)
 
 | Kode | Nama Kriteria | Tipe | Sumber Nilai | Deskripsi Operasional |
 | :---: | :--- | :---: | :--- | :--- |
-| **$C_1$** | **Volume Penjualan / Permintaan Pasar** | *Benefit* | Dinamis (Rekap Bulanan) | Akumulasi unit terjual dari rekap bulanan atau agregasi riwayat transaksi. |
-| **$C_2$** | **Margin Keuntungan per Kemasan** | *Benefit* | Operasional (Skala Rupiah/%) | Persentase laba kotor terhadap harga pokok produksi (HPP). |
-| **$C_3$** | **Daya Tahan Produk / Kadaluarsa** | *Benefit* | Operasional (Skala Hari) | Umur simpan camilan dalam kondisi kemasan standar (tanpa bahan pengawet berlebih). |
-| **$C_4$** | **Ketersediaan Bahan Baku Lokal** | *Benefit* | Operasional (Skala 1–5) | Kemudahan pasokan bahan baku di pasar lokal Pamekasan/Madura (ikan, singkong, terigu, dll). |
-| **$C_5$** | **Waktu & Kompleksitas Produksi** | *Cost* | Operasional (Skala Jam / 1–5) | Tingkat kesulitan, durasi penjemuran, dan kebutuhan tenaga kerja (semakin lama semakin rendah prioritas). |
+| **$C_1$** | **Tingkat Permintaan** | *Benefit* | Dinamis (Rekap Bulanan) | Akumulasi volume pesanan atau unit terjual pada rentang periode evaluasi. |
+| **$C_2$** | **Ketersediaan Bahan Baku** | *Benefit* | Operasional (Skala 1–5) | Kemudahan dan kestabilan pasokan bahan baku lokal di Pamekasan/Madura. |
+| **$C_3$** | **Kemudahan Produksi** | *Benefit* | Operasional (Skala 1–5) | Kemudahan proses pembuatan, resep, dan ketersediaan tenaga kerja. |
+| **$C_4$** | **Waktu Produksi** | *Cost* | Operasional (Menit/batch) | Durasi pengolahan rata-rata untuk setiap batch produksi. |
+| **$C_5$** | **Keuntungan Produk** | *Benefit* | Operasional (Rupiah/unit) | Margin laba kotor atau kontribusi keuntungan per unit produk. |
 
 ---
 
@@ -58,10 +60,12 @@ Aplikasi ini dikembangkan untuk memecahkan permasalahan alokasi kapasitas produk
 ### 1. Executive Dashboard & Interactive Visualizations
 - **Top 30 Horizontal Bar Chart (ApexCharts):** Batang warna visual per tier (*Utama/Menengah/Rendah*) dengan interaktivitas klik untuk membuka detail produk.
 - **Donut Chart Bobot AHP:** Komposisi pembobotan kriteria saat ini dengan status konsistensi ($CR$).
-- **KPI Summary Cards:** Produk prioritas teratas, rasio konsistensi AHP, total unit terjual, dan status periode aktif.
+- **KPI Summary Cards:** Produk dinilai, jumlah prioritas utama, konsistensi AHP, dan transaksi penjualan; kartu dapat dibuka untuk melihat rincian terkait.
+- **Grafik Peringkat SAW:** Grafik batang horizontal selebar area konten; Highlights ditampilkan sejajar dengan bobot kriteria AHP di bawah grafik.
+- **Ringkasan Admin:** Kelengkapan data, tren penjualan bulanan, aktivitas terbaru, dan jalan pintas pengelolaan.
 
-### 2. Level 2 Slide-over Drawer (Drill-down Produk)
-- Klik pada produk mana pun untuk menampilkan laci slide-over tanpa reload halaman:
+### 2. Level 2 Modal (Drill-down Produk)
+- Klik pada batang atau highlight produk untuk membuka modal analisis di tengah halaman tanpa reload:
   - Mini bar chart tren penjualan 6 bulan terakhir.
   - Radar chart 5 dimensi (skor normalisasi $C_1$ – $C_5$).
   - Stacked bar chart kontribusi bobot kriteria terhadap skor akhir preferensi ($V_i$).
@@ -74,6 +78,7 @@ Aplikasi ini dikembangkan untuk memecahkan permasalahan alokasi kapasitas produk
 ### 4. What-If Sensitivity Simulator Panel
 - Simulasi perubahan bobot kriteria menggunakan slider realtime.
 - Melihat pergeseran peringkat secara langsung via AJAX tanpa memodifikasi data dasar di database.
+- Menyimpan skenario simulasi dan menerapkannya ke perbandingan AHP dengan skala Saaty terdekat; bobot, CR, dan SAW dihitung ulang.
 
 ### 5. Matriks Rekap Penjualan Cepat & Sinkronisasi
 - Input volume dan omzet bulanan 30 produk sekaligus dalam 1 halaman tabel cepat.
@@ -82,16 +87,20 @@ Aplikasi ini dikembangkan untuk memecahkan permasalahan alokasi kapasitas produk
 ### 6. Template & Importer CSV Cerdas
 - Fitur **Download Template CSV Siap Isi** yang telah terisi 30 produk (`A1`–`A30`).
 - Mendukung pemisah koma (`,`) dan titik koma (`;`) khas Microsoft Excel Indonesia.
+- Wizard impor menyediakan pratinjau lima baris, pemetaan kolom otomatis/manual, dan konfirmasi sinkronisasi sebelum memproses data.
 - Pembersihan otomatis simbol mata uang (`Rp`, titik, koma).
 - Checkbox otomatisasi sinkronisasi ke dashboard setelah proses import selesai.
 
 ### 7. Explorer Riwayat Transaksi (426 Transaksi Riil)
 - Tabel penjelajah 426 baris riwayat penjualan toko/mitra dengan fitur pencarian teks, filter bulan, filter produk, dan paginasi.
 
-### 8. Role-Based Access Control (RBAC) & Quick-Login
+### 8. Role-Based Access Control (RBAC) & Login per Peran
 - **Admin:** Memiliki wewenang penuh atas input rekap penjualan bulanan, penilaian operasional $C_2$–$C_5$, pembuatan periode kalkulasi baru, dan manajemen master data.
 - **Pemilik UMKM:** Fokus pada penyesuaian matriks perbandingan berpasangan AHP, pemantauan dashboard eksekutif, dan ekspor rekomendasi.
-- **1-Click Quick Login:** Tombol login cepat di halaman login untuk kemudahan evaluasi dan demonstrasi.
+- Pilihan peran pada halaman login hanya menentukan konteks login; pengguna tetap harus memasukkan email dan kata sandi yang sesuai.
+- Pengalih peran tersedia pada header semua halaman dan selalu mengakhiri sesi sebelum membuka login untuk peran tujuan.
+- Riwayat aktivitas mencatat impor CSV, perubahan rekap/produk/kriteria, penilaian, AHP, skenario simulasi, dan periode evaluasi.
+- Kredensial bawaan seeder hanya untuk pengembangan/demo lokal. Ganti kata sandi dan akun sebelum aplikasi dipakai di lingkungan produksi.
 
 ---
 
@@ -99,7 +108,7 @@ Aplikasi ini dikembangkan untuk memecahkan permasalahan alokasi kapasitas produk
 
 - **Framework:** Laravel 11 (PHP 8.4)
 - **Database:** MySQL 8.0+ / MariaDB 10.4+
-- **Styling:** Tailwind CSS (via CDN)
+- **Styling:** Tailwind CSS (via CDN), font Poppins, dan palet warna Camilan Jimerto
 - **Interaktivitas:** Alpine.js v3
 - **Grafik & Visualisasi:** ApexCharts
 - **Testing:** PHPUnit / Pest Test Framework
@@ -149,8 +158,8 @@ php artisan migrate:fresh --seed
 *Seeder akan otomatis mengisi:*
 - Akun Admin dan Pemilik UMKM.
 - 5 Kriteria ($C_1$ – $C_5$) dan 30 Produk camilan lengkap (`A1` – `A30`).
-- Matriks perbandingan berpasangan AHP awal ($CR \le 0.10$).
-- Nilai awal operasional ($C_2$, $C_3$, $C_4$, $C_5$).
+- Matriks perbandingan AHP dan nilai keputusan ($C_1$–$C_5$) dari workbook referensi.
+- Bobot AHP awal ($0.331602$, $0.319814$, $0.112768$, $0.167146$, $0.068670$; $CR \approx 0.058978$) dan ranking SAW yang sesuai workbook.
 - 426 baris riwayat transaksi penjualan riil Jimerto.
 - Rekap penjualan bulanan & kalkulasi periode aktif 2026.
 
@@ -164,12 +173,12 @@ Buka browser dan akses: **`http://127.0.0.1:8000`**
 
 ## Akun & Kredensial Login
 
-Anda dapat masuk menggunakan form login biasa atau mengklik tombol **1-Click Quick Login** di halaman login:
+Pilih peran di halaman login, lalu masuk menggunakan akun yang terdaftar. Kredensial bawaan berikut hanya untuk pengembangan/demo lokal:
 
 | Peran (Role) | Email | Password | Hak Akses Utama |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@jimerto.com` | `password` | Input Rekap Bulanan, Import CSV, Penilaian $C_2$–$C_5$, Kelola Periode |
-| **Pemilik UMKM** | `pemilik@jimerto.com` | `password` | Penyesuaian Bobot AHP, Dashboard Eksekutif, Simulasi Sensitivitas |
+| **Admin** | `admin@jimerto.test` | `password` | Input Rekap Bulanan, Import CSV, Penilaian $C_2$–$C_5$, Kelola Periode |
+| **Pemilik UMKM** | `owner@jimerto.test` | `password` | Penyesuaian Bobot AHP, Dashboard Eksekutif, Simulasi Sensitivitas |
 
 ---
 
@@ -198,8 +207,10 @@ php artisan test --filter=CsvImportTest
 camilan-jimerto-spk/
 ├── app/
 │   ├── Http/Controllers/
-│   │   ├── AuthController.php             # Login, logout, dan 1-click quick login
+│   │   ├── AuthController.php             # Login, validasi peran, dan logout
 │   │   ├── DashboardController.php        # Executive dashboard & AJAX endpoints
+│   │   ├── HistoryController.php          # Riwayat aktivitas dan periode
+│   │   ├── SimulationScenarioController.php # Simpan dan terapkan skenario simulasi
 │   │   ├── AhpController.php              # Matriks perbandingan AHP & uji konsistensi
 │   │   ├── SalesRecapController.php       # Matriks rekap, download template & import CSV
 │   │   ├── AssessmentController.php       # Input nilai operasional C2-C5
@@ -208,8 +219,10 @@ camilan-jimerto-spk/
 │   │   ├── Product.php                    # 30 model produk camilan
 │   │   ├── Criterion.php                  # 5 kriteria keputusan
 │   │   ├── CalculationRun.php             # Periode & status aktif dashboard
+│   │   ├── ActivityLog.php                 # Riwayat perubahan sistem
+│   │   ├── SimulationScenario.php          # Bobot dan hasil skenario tersimpan
 │   │   ├── AhpComparison.php              # Matriks Saaty berpasangan
-│   │   ├── AhpWeight.php                  # Bobot hasil eigen vector AHP
+│   │   ├── AhpWeight.php                  # Bobot prioritas hasil perhitungan AHP
 │   │   ├── ProductAssessment.php          # Matriks keputusan nilai mentah
 │   │   ├── SawResult.php                  # Skor preferensi V_i, rank & tier
 │   │   ├── MonthlySalesRecap.php          # Rekap bulanan volume & omzet
@@ -229,11 +242,13 @@ camilan-jimerto-spk/
 ├── resources/views/
 │   ├── layouts/app.blade.php              # Layout utama, sidebar, & quick switcher
 │   ├── dashboard/index.blade.php          # Executive dashboard, ApexCharts, & drawer
+│   ├── dashboard/admin-summary.blade.php  # Ringkasan operasional khusus admin
+│   ├── history/index.blade.php            # Riwayat impor, perubahan, dan perhitungan
 │   ├── sales-recaps/index.blade.php       # Matriks input rekap & modal import CSV
 │   ├── sales-recaps/transactions.blade.php# Explorer 426 transaksi riil
 │   ├── ahp/index.blade.php                # Antarmuka perbandingan AHP
 │   ├── assessments/index.blade.php        # Matriks input nilai C2-C5
-│   └── auth/login.blade.php               # Halaman login dengan quick-login buttons
+│   └── auth/login.blade.php               # Halaman login dan pemilihan peran
 └── tests/Feature/
     ├── SpkJimertoTest.php                 # Pengujian fitur end-to-end
     └── CsvImportTest.php                  # Pengujian template & import CSV
