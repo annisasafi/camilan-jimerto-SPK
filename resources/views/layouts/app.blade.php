@@ -28,10 +28,107 @@
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #C7653B; }
         body { background-color: #fff; }
+
+        .dark body { background-color: #18120f; color: #f7f2ed; }
+        .dark aside { background-color: #211815 !important; }
+        .dark main { background-color: #18120f !important; }
+        .dark header,
+        .dark [class~="bg-white"] { background-color: #2a211c !important; }
+
+        .dark [class~="bg-slate-50"],
+        .dark [class~="bg-slate-100"] { background-color: #302721 !important; }
+        .dark [class~="bg-slate-200"] { background-color: #42362f !important; }
+        .dark [class~="bg-brand-50"],
+        .dark [class~="bg-brand-100"],
+        .dark [class~="bg-amber-100"],
+        .dark [class~="bg-violet-100"] { background-color: #3a2a22 !important; }
+        .dark [class~="bg-sky-100"],
+        .dark [class~="bg-blue-100"],
+        .dark [class~="bg-emerald-50"],
+        .dark [class~="bg-emerald-100"] { background-color: #263127 !important; }
+        .dark [class~="bg-rose-50"],
+        .dark [class~="bg-rose-100"],
+        .dark [class~="bg-red-100"] { background-color: #3a2421 !important; }
+        .dark [class~="bg-amber-50"] { background-color: #39301f !important; }
+
+        .dark [class*="divide-slate"] > *,
+        .dark [class*="divide-amber"] > *,
+        .dark [class*="divide-brand"] > * { border-color: #51443b !important; }
+        .dark [class*="border-slate"],
+        .dark [class*="border-brand"],
+        .dark [class*="border-amber"],
+        .dark [class*="border-violet"],
+        .dark [class*="border-emerald"],
+        .dark [class*="border-sky"],
+        .dark [class*="border-blue"],
+        .dark [class*="border-rose"] { border-color: #66584e !important; }
+
+        .dark [class*="text-slate-900"],
+        .dark [class*="text-slate-800"],
+        .dark [class*="text-slate-700"] { color: #fffaf5 !important; }
+        .dark [class*="text-slate-600"],
+        .dark [class*="text-slate-500"] { color: #cfc2b7 !important; }
+        .dark [class*="text-slate-400"] { color: #a99a8f !important; }
+        .dark [class*="text-brand-"] { color: #f1a786 !important; }
+        .dark [class*="text-amber-"],
+        .dark [class*="text-yellow-"] { color: #f7d78a !important; }
+        .dark [class*="text-emerald-"],
+        .dark [class*="text-green-"],
+        .dark [class*="text-sky-"],
+        .dark [class*="text-blue-"],
+        .dark [class*="text-teal-"] { color: #b9d69b !important; }
+        .dark [class*="text-rose-"],
+        .dark [class*="text-red-"] { color: #f2a39a !important; }
+        .dark [class*="text-violet-"],
+        .dark [class*="text-purple-"],
+        .dark [class*="text-indigo-"] { color: #d0b6a5 !important; }
+
+        .dark input,
+        .dark select,
+        .dark textarea,
+        .dark option { background-color: #302721 !important; color: #fffaf5 !important; border-color: #66584e !important; }
+        .dark input::placeholder,
+        .dark textarea::placeholder { color: #a99a8f !important; }
+        .dark table { color: #f7f2ed; }
+        .dark thead { background-color: #302721 !important; }
+        .dark tbody tr { background-color: #241c18; }
+        .dark tbody tr:nth-child(even) { background-color: #2b231e; }
+        .dark tbody tr:hover { background-color: #3a3028 !important; }
+        .dark [role="alert"],
+        .dark [role="status"] { filter: saturate(0.85); }
+        .dark .apexcharts-canvas,
+        .dark .apexcharts-svg { background: transparent !important; }
+        .dark .apexcharts-text,
+        .dark .apexcharts-datalabel,
+        .dark .apexcharts-datalabel-label,
+        .dark .apexcharts-datalabel-value,
+        .dark .apexcharts-xaxis-label,
+        .dark .apexcharts-yaxis-label { fill: #f7f2ed !important; color: #f7f2ed !important; }
+        .dark .apexcharts-gridline { stroke: #57483f !important; }
+        .dark ::-webkit-scrollbar-track { background: #241b16; }
+        .dark ::-webkit-scrollbar-thumb { background: #5f5147; }
     </style>
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('camilan-theme');
+            const theme = savedTheme === 'dark' || savedTheme === 'light'
+                ? savedTheme
+                : 'light';
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        })();
+    </script>
     @stack('styles')
 </head>
-<body class="h-full text-slate-800 antialiased font-sans flex flex-col" x-data="{ sidebarOpen: false }">
+<body class="h-full text-slate-800 antialiased font-sans flex flex-col"
+      x-data="{
+          sidebarOpen: false,
+          darkMode: document.documentElement.classList.contains('dark'),
+          toggleTheme() {
+              this.darkMode = !this.darkMode;
+              document.documentElement.classList.toggle('dark', this.darkMode);
+              localStorage.setItem('camilan-theme', this.darkMode ? 'dark' : 'light');
+          }
+      }">
 
     <div class="min-h-full flex flex-col">
         <div class="flex-1 flex overflow-hidden">
@@ -151,6 +248,19 @@
                     @endif
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                        <button type="button"
+                                @click="toggleTheme()"
+                                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-brand-300 bg-white text-brand-700 shadow-sm transition hover:bg-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                                :title="darkMode ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'"
+                                :aria-label="darkMode ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'">
+                            <svg x-show="!darkMode" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 1012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                            <svg x-show="darkMode" x-cloak class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </button>
+
                         <div class="flex items-center gap-2 rounded-xl border-2 border-brand-300 bg-brand-100 p-2">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-700 text-sm font-extrabold text-white" aria-hidden="true">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}

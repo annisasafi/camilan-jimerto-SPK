@@ -182,6 +182,81 @@ Pilih peran di halaman login, lalu masuk menggunakan akun yang terdaftar. Kreden
 
 ---
 
+## Deployment Online dengan GitHub + Railway
+
+GitHub menyimpan source code dan otomatis menarik perubahan ke Railway. GitHub Pages tidak dapat menjalankan aplikasi ini karena aplikasi membutuhkan PHP dan MySQL.
+
+### 1. Push Source Code ke GitHub
+
+Pastikan file `.env` tidak ikut dipush. File tersebut sudah tercantum pada `.gitignore`.
+
+```bash
+git add .
+git commit -m "chore: add Railway deployment configuration"
+git push origin main
+```
+
+Buat project baru di Railway, pilih **Deploy from GitHub repo**, lalu pilih repository aplikasi ini. Tambahkan plugin **MySQL** ke project yang sama.
+
+### 2. Isi Environment Variables
+
+Tambahkan variabel berikut pada service aplikasi Railway:
+
+```ini
+APP_NAME=Camilan Jimerto SPK
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:ISI_DENGAN_KUNCI_BARU
+APP_URL=https://domain-aplikasi-railway.up.railway.app
+DB_CONNECTION=mysql
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+LOG_CHANNEL=stack
+```
+
+Hubungkan variabel database dari plugin MySQL Railway ke service aplikasi:
+
+- `DB_HOST = ${{MySQL.MYSQLHOST}}`
+- `DB_PORT = ${{MySQL.MYSQLPORT}}`
+- `DB_DATABASE = ${{MySQL.MYSQLDATABASE}}`
+- `DB_USERNAME = ${{MySQL.MYSQLUSER}}`
+- `DB_PASSWORD = ${{MySQL.MYSQLPASSWORD}}`
+
+Nama referensi MySQL dapat berbeda menurut nama service/plugin yang dibuat. Alternatifnya, isi nilai aktual dari tab **Variables** plugin MySQL.
+
+Buat `APP_KEY` baru secara lokal atau gunakan `php artisan key:generate --show`, lalu simpan hasilnya sebagai secret pada Railway. Jangan menggunakan `APP_KEY` dari komputer lokal atau `.env`.
+
+### 3. Jalankan Migrasi dan Data Awal
+
+Setelah service dapat terhubung ke MySQL, buka shell/console Railway untuk menjalankan:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+```
+
+Konfigurasi `Dockerfile` juga menjalankan migrasi otomatis setiap kali container dimulai.
+
+### 4. Amankan Akun Bawaan
+
+Jangan menggunakan password demo setelah aplikasi online. Buka shell Railway lalu ubah password admin dan pemilik:
+
+```bash
+php artisan tinker
+```
+
+Contoh isi perintah Tinker:
+
+```php
+App\Models\User::where('email', 'admin@jimerto.test')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('PASSWORD_BARU_ADMIN')]);
+App\Models\User::where('email', 'owner@jimerto.test')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('PASSWORD_BARU_PEMILIK')]);
+```
+
+Setelah deployment selesai, Railway akan menyediakan URL publik secara otomatis. Custom domain dapat ditambahkan melalui menu **Settings > Networking > Custom Domain**.
+
+---
+
 ## Menjalankan Pengujian (Automated Tests)
 
 Seluruh logika perhitungan AHP, SAW, normalisasi, otentikasi RBAC, sinkronisasi rekap, simulasi sensitivitas, dan import CSV telah diuji dan terverifikasi 100% lulus:

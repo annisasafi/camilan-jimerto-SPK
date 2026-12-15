@@ -9,6 +9,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="{{ asset('js/camilan-palette.js') }}"></script>
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('camilan-theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     <style>
         :root {
             --palette-cream: #FAF6EF;
@@ -66,6 +74,18 @@
             box-shadow: 0 0 0 3px rgba(199, 101, 59, 0.14);
         }
 
+        .dark body { background: #18120f; color: #fffaf5; }
+        .dark main > section:last-child { background: #18120f; }
+        .dark main > section:last-child h2,
+        .dark main > section:last-child [class*="text-[#3B2A22]"] { color: #fffaf5 !important; }
+        .dark main > section:last-child [class*="text-[#776D64]"],
+        .dark main > section:last-child [class*="text-[#A39990]"] { color: #cfc2b7 !important; }
+        .dark main > section:last-child [class*="bg-white"] { background: #302721 !important; }
+        .dark main > section:last-child [class*="border-[#E9DED2]"] { border-color: #66584e !important; }
+        .dark .field-input { background: #302721 !important; color: #fffaf5 !important; border-color: #66584e !important; }
+        .dark .field-input::placeholder { color: #a99a8f !important; }
+        .dark #theme-toggle { background: #302721; color: #f7d78a; border-color: #66584e; }
+
         @media (max-width: 767px) {
             .story-panel::before { width: 180px; height: 180px; top: -100px; right: -85px; }
             .story-panel::after { display: none; }
@@ -73,6 +93,16 @@
     </style>
 </head>
 <body class="min-h-full antialiased">
+    <button id="theme-toggle" type="button"
+            class="fixed right-4 top-4 z-50 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E9DED2] bg-white text-[#3B2A22] shadow-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C7653B]"
+            aria-label="Ganti mode tampilan">
+        <svg id="theme-moon" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 1012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+        <svg id="theme-sun" class="hidden h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+    </button>
     <main class="grid min-h-screen md:grid-cols-2" aria-label="Masuk ke SPK Camilan Jimerto">
         <section class="story-panel relative flex min-h-[360px] flex-col justify-between overflow-hidden px-7 py-8 text-white sm:px-12 sm:py-10 md:min-h-screen md:px-12 lg:px-16 lg:py-12">
             <a href="{{ route('login') }}" class="relative z-10 inline-flex w-fit items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#C7653B]">
@@ -242,6 +272,25 @@
     </main>
 
     <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeMoon = document.getElementById('theme-moon');
+        const themeSun = document.getElementById('theme-sun');
+
+        const syncThemeButton = () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            themeMoon.classList.toggle('hidden', isDark);
+            themeSun.classList.toggle('hidden', !isDark);
+            themeToggle.setAttribute('aria-label', isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+            themeToggle.setAttribute('title', isDark ? 'Mode terang' : 'Mode gelap');
+        };
+
+        syncThemeButton();
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('camilan-theme', isDark ? 'dark' : 'light');
+            syncThemeButton();
+        });
+
         const passwordInput = document.getElementById('password');
         const passwordToggle = document.getElementById('toggle-password');
         const passwordEyeOpen = document.getElementById('password-eye-open');
