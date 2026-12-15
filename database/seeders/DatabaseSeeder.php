@@ -25,20 +25,20 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Users
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@jimerto.test'],
+        $admin = User::updateOrCreate(
+            ['email' => 'adminjimerto@gmail.com'],
             [
                 'name' => 'Admin Produksi Jimerto',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('jimerto098'),
                 'role' => 'admin',
             ]
         );
 
-        $owner = User::firstOrCreate(
-            ['email' => 'owner@jimerto.test'],
+        $owner = User::updateOrCreate(
+            ['email' => 'ownerjimerto@gmai.com'],
             [
                 'name' => 'Bapak Jimerto (Pemilik UMKM)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('jimerto098'),
                 'role' => 'pemilik_umkm',
             ]
         );

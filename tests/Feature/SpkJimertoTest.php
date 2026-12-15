@@ -42,7 +42,7 @@ class SpkJimertoTest extends TestCase
 
         $this->post('/login', [
             'email' => $admin->email,
-            'password' => 'password',
+            'password' => 'jimerto098',
             'role' => 'admin',
         ])->assertRedirect(route('dashboard'))
             ->assertSessionHas('success', 'Selamat datang, ' . $admin->name . '!');
@@ -56,7 +56,7 @@ class SpkJimertoTest extends TestCase
 
         $this->post('/login', [
             'email' => $owner->email,
-            'password' => 'password',
+            'password' => 'jimerto098',
             'role' => 'pemilik_umkm',
         ])->assertRedirect(route('dashboard'))
             ->assertSessionHas('success', 'Selamat datang, ' . $owner->name . '!');
@@ -77,7 +77,7 @@ class SpkJimertoTest extends TestCase
 
         $this->from('/login?role=pemilik_umkm')->post('/login', [
             'email' => $admin->email,
-            'password' => 'password',
+            'password' => 'jimerto098',
             'role' => 'pemilik_umkm',
         ])->assertRedirect('/login?role=pemilik_umkm')
             ->assertSessionHasErrors('email');

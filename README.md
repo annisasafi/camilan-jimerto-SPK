@@ -177,8 +177,8 @@ Pilih peran di halaman login, lalu masuk menggunakan akun yang terdaftar. Kreden
 
 | Peran (Role) | Email | Password | Hak Akses Utama |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@jimerto.test` | `password` | Input Rekap Bulanan, Import CSV, Penilaian $C_2$–$C_5$, Kelola Periode |
-| **Pemilik UMKM** | `owner@jimerto.test` | `password` | Penyesuaian Bobot AHP, Dashboard Eksekutif, Simulasi Sensitivitas |
+| **Admin** | `adminjimerto@gmail.com` | `jimerto098` | Input Rekap Bulanan, Import CSV, Penilaian $C_2$–$C_5$, Kelola Periode |
+| **Pemilik UMKM** | `ownerjimerto@gmai.com` | `jimerto098` | Penyesuaian Bobot AHP, Dashboard Eksekutif, Simulasi Sensitivitas |
 
 ---
 
@@ -249,8 +249,8 @@ php artisan tinker
 Contoh isi perintah Tinker:
 
 ```php
-App\Models\User::where('email', 'admin@jimerto.test')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('PASSWORD_BARU_ADMIN')]);
-App\Models\User::where('email', 'owner@jimerto.test')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('PASSWORD_BARU_PEMILIK')]);
+App\Models\User::where('email', 'adminjimerto@gmail.com')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('jimerto098')]);
+App\Models\User::where('email', 'ownerjimerto@gmai.com')->first()->update(['password' => Illuminate\Support\Facades\Hash::make('jimerto098')]);
 ```
 
 Setelah deployment selesai, Railway akan menyediakan URL publik secara otomatis. Custom domain dapat ditambahkan melalui menu **Settings > Networking > Custom Domain**.
