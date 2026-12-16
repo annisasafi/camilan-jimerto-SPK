@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $owner = User::updateOrCreate(
-            ['email' => 'ownerjimerto@gmai.com'],
+            ['email' => 'ownerjimerto@gmail.com'],
             [
                 'name' => 'Bapak Jimerto (Pemilik UMKM)',
                 'password' => Hash::make('jimerto098'),
